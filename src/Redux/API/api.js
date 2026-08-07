@@ -1,0 +1,117 @@
+import { VARIABLES } from '../../Config';
+import axios from 'axios';
+import { GLOBAL } from '../../Helpers/Global';
+
+const BASE_URL_DEV = VARIABLES.BASE_URL;
+const IP = VARIABLES.IP;
+const userToken = GLOBAL.userToken;
+const token = GLOBAL.refreshToken;
+console.log('Refresh: ', token);
+console.log('User: ', userToken);
+
+const apiClient = axios.create({
+  baseURL: BASE_URL_DEV,
+  timeout: 15000,
+  headers: {
+    'Content-Type': 'application/json',
+    deviceToken: '123456',
+    deviceType: '1',
+    appVersion: '1.0.0',
+    osVersion: '15',
+    ipAddress: IP,
+    isTestData: '1',
+  },
+});
+
+apiClient.interceptors.request.use(
+  config => {
+    console.log('--- EXACT REQUEST SENT BY APP ---');
+    console.log('URL:', config.baseURL + config.url);
+    console.log('Headers:', JSON.stringify(config.headers, null, 2));
+    console.log('Body:', JSON.stringify(config.data, null, 2));
+
+    if (config.data && config.data._parts) {
+      console.log('Form Data is being sent:');
+      config.data._parts.forEach(([key, value]) => {
+        console.log(key, '=>', JSON.stringify(value));
+      });
+    }
+
+    return config;
+  },
+  error => Promise.reject(error),
+);
+
+export const API = {
+  REFRESHTOKEN: '/auth/refresh-token?platform=postman',
+  LOGIN: '/auth/login',
+  GETPRODUCTS: '/product/list?page=1&limit=10',
+  ADDTOCART: '/cart/add-to-cart',
+  GETCARTITEMS: '/cart/cart-items',
+};
+
+export const apiService = {
+  refreshToken() {
+    return apiClient
+      .get(API.REFRESHTOKEN)
+      .then(response => response?.data)
+      .catch(error => {
+        console.log('Error while getting refresh token: ', error);
+        throw error;
+      });
+  },
+  login(params) {
+    // console.log('Sending Login Payload:', JSON.stringify(params, null, 2));
+    // console.log('Token: ', token);
+    return apiClient
+      .post(API.LOGIN, params, {
+        headers: {
+          Authorization: `Bearer ${GLOBAL.refreshToken}`,
+        },
+      })
+      .then(response => response?.data)
+      .catch(error => {
+        console.log('Error while logging in: ', error?.response?.data);
+        throw error;
+      });
+  },
+  getProducts() {
+    return apiClient
+      .get(API.GETPRODUCTS, {
+        headers: {
+          Authorization: `Bearer ${GLOBAL.userToken}`,
+        },
+      })
+      .then(response => response?.data)
+      .catch(error => {
+        console.log('Error while fetching home products: ', error);
+        throw error;
+      });
+  },
+  addToCart(params) {
+    return apiClient
+      .post(API.ADDTOCART, params, {
+        headers: {
+          Authorization: `Bearer ${GLOBAL.userToken}`,
+        },
+      })
+      .then(response => response?.data)
+      .catch(error => {
+        console.log('Error while adding item to cart: ', error);
+        throw error;
+      });
+  },
+  getCartItems() {
+    return apiClient
+      .get(API.GETCARTITEMS, {
+        headers: {
+          Authorization: `Bearer ${GLOBAL.userToken}`,
+        },
+      })
+      .then(response => response?.data)
+      .catch(error => {
+        console.log('Error while getting cart items: ', error);
+        throw error;
+      });
+  },
+};

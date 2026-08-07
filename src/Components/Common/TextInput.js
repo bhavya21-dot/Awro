@@ -1,0 +1,113 @@
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  TouchableOpacity,
+  Image,
+} from 'react-native';
+import React from 'react';
+import { COLORS, Typography } from '../../Config/AppStyling';
+import Icon from 'react-native-vector-icons/Ionicons';
+import { ICONS } from '../../Config';
+
+const Input = ({
+  label,
+  style,
+  placeholder,
+  placeholderTextColor,
+  value,
+  onChangeText,
+  keyboardType,
+  autoCapitalize,
+  secureTextEntry,
+  multiline = 5,
+  ref,
+  onSubmitEditing,
+  autoFocus = false,
+  returnKeyType,
+  iconName,
+  showError,
+  inputStyle,
+  isPassword,
+  passwordVisible,
+  setPasswordVisible,
+  ...props
+}) => {
+  return (
+    <View style={styles.inputContainer}>
+      <View style={styles.labelRow}>
+        <Text style={styles.inputLabel}>{label}</Text>
+      </View>
+      <View style={[styles.inputRow, showError && styles.errorInput]}>
+        {iconName && (
+          <Image source={iconName} resizeMode="contain" style={styles.icon} />
+        )}
+
+        <TextInput
+          style={[styles.textInput, inputStyle]}
+          placeholder={placeholder}
+          placeholderTextColor={COLORS.PLACEHOLDER}
+          value={value}
+          onChangeText={onChangeText}
+          keyboardType={keyboardType}
+          autoCapitalize="none"
+          secureTextEntry={isPassword && !passwordVisible ? true : false}
+          multiline={false}
+          numberOfLines={5}
+          ref={ref}
+          onSubmitEditing={onSubmitEditing}
+          autoFocus={autoFocus}
+          returnKeyType={returnKeyType}
+          {...props}
+        />
+        {isPassword && (
+          <TouchableOpacity
+            onPress={() => setPasswordVisible(!passwordVisible)}
+          >
+            <Image
+              source={passwordVisible ? ICONS.EYEON : ICONS.EYEOFF}
+              resizeMode="contain"
+            />
+          </TouchableOpacity>
+        )}
+      </View>
+    </View>
+  );
+};
+
+export default Input;
+
+const styles = StyleSheet.create({
+  textInput: {
+    flex: 1,
+    fontSize: Typography.fontSizes.fs13,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
+    color: COLORS.WHITE,
+    paddingVertical: 4,
+  },
+  inputLabel: {
+    fontSize: 13,
+    fontFamily: Typography.fontFamily.Primary.Medium,
+    color: COLORS.WHITE,
+    marginBottom: 20,
+    marginTop: 8,
+  },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.WHITE,
+    paddingBottom: 6,
+    marginBottom: 24,
+  },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  icon: {
+    height: 19,
+    width: 19,
+    marginRight: 10,
+  },
+});
