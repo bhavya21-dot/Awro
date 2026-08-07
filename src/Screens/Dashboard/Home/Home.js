@@ -85,6 +85,6 @@ export default Home;
 const styles = StyleSheet.create({
   list: {
     marginTop: 80,
-    flex: 1,
+    paddingBottom: 50,
   },
 });
