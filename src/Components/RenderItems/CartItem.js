@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -9,100 +9,99 @@ import {
   ScrollView,
 } from 'react-native';
 import { ICONS } from '../../Config';
-import { COLORS, METRICS } from '../../Config/AppStyling';
+import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
+import { Input } from '../Common';
 
-const QUANTITY = [5, 10, 15, 20, 25, 30, 35, 40, 45];
+const QUANTITIES = [5, 10, 15, 20, 25, 30, 35, 40, 45];
 
 const CartItem = ({ item, onQuantityChange }) => {
-  const [quantity, setQuantity] = useState(item?.quantity || 1);
+  const [quantity, setQuantity] = useState(Number(item?.quantity) || 1);
 
-  const handleUpdate = newQty => {
-    const val = Math.max(1, newQty);
-    setQuantity(val);
-    if (onQuantityChange) onQuantityChange(val);
+  useEffect(() => {
+    setQuantity(Number(item?.quantity) || 1);
+  }, [item?.quantity]);
+
+  const updateQuantity = value => {
+    const nextQuantity = Math.max(1, Number(value) || 1);
+
+    setQuantity(nextQuantity);
+    onQuantityChange?.(nextQuantity);
   };
+
+  const productImage =
+    typeof item?.image === 'string' ? { uri: item.image } : item?.image;
 
   return (
     <View style={styles.container}>
       <Image
         source={ICONS.ITEMCARD}
-        style={styles.cardBg}
+        style={styles.cardBackground}
         resizeMode="stretch"
       />
 
       <View style={styles.content}>
-        <View style={styles.topRow}>
+        <View style={styles.productRow}>
           <Image
-            source={
-              item?.image
-                ? { uri: item.image }
-                : ICONS.FRUITSALAD || ICONS.APPLE
-            }
+            source={productImage}
             style={styles.productImage}
             resizeMode="cover"
           />
-
-          <View style={styles.detailsContainer}>
-            <Text style={styles.title}>{item?.title || 'Fruit Salad'}</Text>
+          <View style={styles.productDetails}>
+            <Text style={styles.title} numberOfLines={1}>
+              {item?.title ?? 'Fruit Salad'}
+            </Text>
             <Text style={styles.subtitle}>
-              {item?.subtitle || 'Fruit Salad'}
+              {item?.subtitle ?? 'Fruit Salad'}
             </Text>
 
-            <View style={styles.priceRow}>
-              <Text style={styles.price}>
-                ${item?.price ? Number(item.price).toFixed(2) : '20.00'}
-              </Text>
+            <View style={styles.priceAndCounter}>
+              <Text style={styles.price}>$20</Text>
 
-              <View style={styles.counterWrapper}>
+              <View style={styles.counter}>
                 <TouchableOpacity
-                  style={styles.circleBtn}
-                  onPress={() => handleUpdate(quantity - 1)}
+                  style={styles.counterButton}
+                  activeOpacity={0.8}
+                  onPress={() => updateQuantity(quantity - 1)}
                 >
-                  <Text style={styles.btnText}>-</Text>
+                  <Text style={styles.counterSymbol}>-</Text>
                 </TouchableOpacity>
 
                 <TextInput
-                  style={styles.qtyInput}
-                  value={String(quantity)}
-                  keyboardType="numeric"
-                  onChangeText={val => handleUpdate(Number(val) || 1)}
+                  value={quantity}
+                  onChange={updateQuantity}
+                  keyboardType="number-pad"
+                  style={styles.quantityInput}
                 />
-
                 <TouchableOpacity
-                  style={styles.circleBtn}
-                  onPress={() => handleUpdate(quantity + 1)}
+                  style={styles.counterButton}
+                  activeOpacity={0.8}
+                  onPress={() => updateQuantity(quantity + 1)}
                 >
-                  <Text style={styles.btnText}>+</Text>
+                  <Text style={styles.counterSymbol}>+</Text>
                 </TouchableOpacity>
               </View>
             </View>
           </View>
         </View>
 
-        <Text style={styles.presetLabel}>SELECT QUANTITY</Text>
+        <Text style={styles.quantityLabel}>SELECT QUANTITY</Text>
 
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.presetScroll}
+          contentContainerStyle={styles.quantityOptions}
         >
-          {QUANTITY.map(qty => (
+          {QUANTITIES.map(value => (
             <TouchableOpacity
-              key={qty}
+              key={value}
               style={[
-                styles.presetChip,
-                quantity === qty && styles.activePresetChip,
+                styles.quantityOption,
+                quantity === value && styles.selectedQuantityOption,
               ]}
-              onPress={() => handleUpdate(qty)}
+              activeOpacity={0.8}
+              onPress={() => updateQuantity(value)}
             >
-              <Text
-                style={[
-                  styles.presetText,
-                  quantity === qty && styles.activePresetText,
-                ]}
-              >
-                {qty}
-              </Text>
+              <Text style={styles.quantityOptionText}>{value}</Text>
             </TouchableOpacity>
           ))}
         </ScrollView>
@@ -115,111 +114,140 @@ export default CartItem;
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
-    height: '40%',
-    //marginVertical: METRICS.s(10),
-    borderRadius: METRICS.s(16),
-    overflow: 'hidden',
+    width: '115%',
+    alignSelf: 'center',
+    height: METRICS.s(195),
+    marginBottom: METRICS.s(22),
   },
-  cardBg: {
-    ...StyleSheet.absoluteFill,
+
+  cardBackground: {
+    position: 'absolute',
+    top: 0,
     width: '100%',
     height: '100%',
   },
+
   content: {
-    padding: METRICS.s(30),
+    flex: 1,
+    paddingTop: METRICS.s(15),
+    paddingHorizontal: METRICS.s(18),
+    paddingBottom: METRICS.s(18),
   },
-  topRow: {
+
+  productRow: {
     flexDirection: 'row',
   },
+
   productImage: {
-    width: METRICS.s(70),
-    height: METRICS.s(70),
-    borderRadius: METRICS.s(14),
+    marginTop: METRICS.s(14),
+    marginLeft: METRICS.s(28),
+    width: METRICS.s(60),
+    height: METRICS.s(60),
+    borderRadius: METRICS.s(10),
   },
-  detailsContainer: {
+
+  productDetails: {
     flex: 1,
-    marginLeft: METRICS.s(12),
+    marginLeft: METRICS.s(14),
+    paddingTop: METRICS.s(12),
   },
+
   title: {
     color: COLORS.WHITE,
-    fontSize: METRICS.s(16),
-    fontWeight: 'bold',
+    fontSize: Typography.fontSizes.fs15,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
   },
+
   subtitle: {
-    color: 'rgba(255, 255, 255, 0.7)',
-    fontSize: METRICS.s(12),
-    marginTop: METRICS.s(2),
+    color: COLORS.WHITE,
+    fontSize: Typography.fontSizes.fs12,
+    fontFamily: Typography.fontFamily.Primary.Medium,
+    marginTop: METRICS.s(3),
   },
-  priceRow: {
+
+  priceAndCounter: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: METRICS.s(8),
+    marginTop: METRICS.s(6),
   },
+
   price: {
     color: COLORS.WHITE,
-    fontSize: METRICS.s(16),
-    fontWeight: 'bold',
+    fontSize: Typography.fontSizes.fs14,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
+    marginRight: METRICS.s(14),
   },
-  counterWrapper: {
+
+  counter: {
     flexDirection: 'row',
-    alignItems: 'center',
+    //alignItems: 'center',
+    justifyContent: 'space-evenly',
   },
-  circleBtn: {
-    width: METRICS.s(22),
-    height: METRICS.s(22),
-    borderRadius: METRICS.s(11),
-    backgroundColor: '#E5A22B',
+
+  counterButton: {
+    width: METRICS.s(20),
+    height: METRICS.s(20),
+    borderRadius: METRICS.s(10),
+    backgroundColor: COLORS.ACCENT,
+    elevation: 2,
+    alignItems: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
   },
-  btnText: {
-    color: '#000',
-    fontSize: METRICS.s(14),
-    fontWeight: 'bold',
-    lineHeight: METRICS.s(16),
-  },
-  qtyInput: {
-    color: '#FFFFFF',
-    fontSize: METRICS.s(15),
-    fontWeight: '600',
-    marginHorizontal: METRICS.s(12),
-    padding: 0,
-    minWidth: METRICS.s(20),
-    textAlign: 'center',
-  },
-  presetLabel: {
-    color: '#E1F1FF',
-    fontSize: METRICS.s(10),
+
+  counterSymbol: {
+    color: COLORS.WHITE,
+    fontSize: METRICS.ms(20),
     fontWeight: '700',
+    lineHeight: METRICS.ms(22),
+  },
+
+  quantityInput: {
+    marginTop: METRICS.s(-22),
+    width: METRICS.s(58),
+    color: COLORS.WHITE,
+    fontSize: METRICS.ms(16),
+    fontWeight: '700',
+    textAlign: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.32)',
+  },
+
+  quantityLabel: {
+    color: COLORS.WHITE,
+    fontSize: Typography.fontSizes.fs9,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
     marginTop: METRICS.s(14),
     marginBottom: METRICS.s(8),
-    letterSpacing: 0.5,
+    marginLeft: METRICS.s(30),
   },
-  presetScroll: {
-    gap: METRICS.s(6),
+
+  quantityOptions: {
+    flexDirection: 'row',
+    width: '100%',
+    gap: METRICS.s(4),
+    paddingHorizontal: METRICS.s(24),
+    //justifyContent: 'space-between',
   },
-  presetChip: {
-    width: METRICS.s(36),
-    height: METRICS.s(32),
-    borderRadius: METRICS.s(8),
+
+  quantityOption: {
+    flexGrow: 1,
+    flexBasis: 0,
+    height: METRICS.s(28),
+    borderRadius: METRICS.s(6),
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    justifyContent: 'center',
+    borderColor: 'rgba(220, 242, 255, 0.30)',
+    backgroundColor: 'rgba(126, 177, 197, 0.25)',
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  activePresetChip: {
-    backgroundColor: '#E5A22B',
-    borderColor: '#E5A22B',
+
+  selectedQuantityOption: {
+    borderColor: COLORS.ACCENT,
+    backgroundColor: 'rgba(229, 162, 43, 0.22)',
   },
-  presetText: {
-    color: '#FFFFFF',
-    fontSize: METRICS.s(12),
-    fontWeight: '600',
-  },
-  activePresetText: {
-    color: '#000000',
+
+  quantityOptionText: {
+    color: COLORS.WHITE,
+    fontSize: METRICS.ms(13),
+    fontWeight: '700',
   },
 });

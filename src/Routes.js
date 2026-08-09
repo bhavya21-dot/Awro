@@ -104,8 +104,22 @@ const Routes = () => {
             cardStyle: { backgroundColor: 'transparent' },
             sceneContainerStyle: { backgroundColor: 'transparent' },
           }}
+          initialRouteName={CONSTANTS.NAV.MAIN}
         >
-          {token ? (
+          <Root.Screen name={CONSTANTS.NAV.MAIN} component={BottomTabs} />
+          <Root.Screen
+            name={CONSTANTS.NAV.CART}
+            component={Cart}
+            options={{
+              headerLeft: null,
+              headerShown: true,
+              headerShadowVisible: false,
+              headerStyle: { backgroundColor: 'transparent' },
+              title: 'Cart',
+              headerTitleStyle: { color: COLORS.WHITE },
+            }}
+          />
+          {/* {token ? (
             <>
               <Root.Screen name={CONSTANTS.NAV.MAIN} component={BottomTabs} />
               <Root.Screen
@@ -123,7 +137,7 @@ const Routes = () => {
             </>
           ) : (
             <Root.Screen name={CONSTANTS.NAV.AUTH} component={AuthStack} />
-          )}
+          )} */}
         </Root.Navigator>
       </NavigationContainer>
     </ImageBackground>

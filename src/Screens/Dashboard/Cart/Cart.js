@@ -14,6 +14,19 @@ import CartItem from '../../../Components/RenderItems/CartItem';
 import { useDispatch, useSelector } from 'react-redux';
 import { getCartItemsRequest } from '../../../Redux/Slices/ProductSlice';
 
+const DUMMY_CART_ITEMS = [
+  {
+    id: '1',
+    title: 'Fruit Salad',
+    subtitle: 'Fruit Salad',
+    price: 20,
+    quantity: 1,
+    image: {
+      uri: 'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?auto=format&fit=crop&w=300&q=80',
+    },
+  },
+];
+
 const Cart = ({ navigation }) => {
   const dispatch = useDispatch();
   const { getCartRes } = useSelector(state => state.product);
@@ -23,23 +36,23 @@ const Cart = ({ navigation }) => {
   const [time, setTime] = useState('');
   const [location, setLocation] = useState('');
   const [note, setNote] = useState('');
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(DUMMY_CART_ITEMS);
 
-  useEffect(() => {
-    dispatch(getCartItemsRequest());
-  }, [dispatch]);
+  // useEffect(() => {
+  //   dispatch(getCartItemsRequest());
+  // }, [dispatch]);
 
-  useEffect(() => {
-    if (!getCartRes) return;
+  // useEffect(() => {
+  //   if (!getCartRes) return;
 
-    const { response, status } = getCartRes;
+  //   const { response, status } = getCartRes;
 
-    if (response) {
-      console.log('Cart Items: ', response?.data?.cart_items);
-      Alert.alert('Fetched Items');
-      setCartItems(response?.data?.cart_items);
-    }
-  }, [getCartRes]);
+  //   if (response) {
+  //     console.log('Cart Items: ', response?.data?.cart_items);
+  //     Alert.alert('Fetched Items');
+  //     setCartItems(response?.data?.cart_items);
+  //   }
+  // }, [getCartRes]);
 
   return (
     <View style={styles.container}>
@@ -66,11 +79,25 @@ const Cart = ({ navigation }) => {
 
         {/* Cart Items */}
         <FlatList
+          style={styles.cartList}
           data={cartItems}
-          keyExtractor={item => item.id.toString()}
-          renderItem={({ item }) => <CartItem item={item} />}
+          keyExtractor={item => item.id}
           scrollEnabled={false}
           contentContainerStyle={styles.itemsList}
+          renderItem={({ item }) => (
+            <CartItem
+              item={item}
+              onQuantityChange={quantity => {
+                setCartItems(currentItems =>
+                  currentItems.map(cartItem =>
+                    cartItem.id === item.id
+                      ? { ...cartItem, quantity }
+                      : cartItem,
+                  ),
+                );
+              }}
+            />
+          )}
         />
 
         <TouchableOpacity style={styles.couponRow}>
@@ -139,8 +166,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scroll: {
-    paddingHorizontal: METRICS.s(20),
+    paddingHorizontal: METRICS.s(16),
     paddingBottom: METRICS.s(100),
+    alignItems: 'stretch',
+  },
+  cartList: {
+    width: '100%',
+    alignSelf: 'stretch',
+  },
+  itemsList: {
+    width: '100%',
+    marginBottom: METRICS.s(8),
   },
   sectionLabel: {
     color: COLORS.WHITE,
@@ -174,10 +210,6 @@ const styles = StyleSheet.create({
     color: COLORS.WHITE,
     fontSize: METRICS.ms(13),
     fontWeight: '600',
-  },
-  itemsList: {
-    //gap: METRICS.s(12),
-    marginBottom: METRICS.s(8),
   },
   couponRow: {
     flexDirection: 'row',

@@ -1,29 +1,29 @@
 import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
 import React from 'react';
 import { ICONS } from '../../Config';
-import { COLORS, METRICS } from '../../Config/AppStyling';
+import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
+
+const PADDING = METRICS.s(10);
+const GAP = METRICS.s(1);
+const CARD_WIDTH = (METRICS.screenWidth - PADDING * 2 - GAP) / 2;
 
 const Item = ({ item, onAddToCart, onInfoPress }) => {
   return (
     <View style={styles.container}>
+      {/* Required food-card border image */}
       <Image
         source={ICONS.ITEMCARD}
         style={styles.cardBg}
         resizeMode="stretch"
       />
 
-      {/* Floating Top Product Image */}
-      <View style={styles.productImageWrapper}>
-        <Image
-          source={{
-            uri: 'https://www.shutterstock.com/image-photo/veg-extravaganza-loaded-flavorful-pizza-600w-2700208497.jpg',
-          }}
-          style={styles.productImage}
-          resizeMode="cover"
-        />
-      </View>
+      {/* Product image overlapping the top of the card */}
+      <Image
+        source={item?.image}
+        style={styles.productImage}
+        resizeMode="cover"
+      />
 
-      {/* Top Right Info Icon */}
       <TouchableOpacity
         style={styles.infoButton}
         onPress={onInfoPress}
@@ -36,25 +36,19 @@ const Item = ({ item, onAddToCart, onInfoPress }) => {
         />
       </TouchableOpacity>
 
-      <View style={styles.contentContainer}>
+      <View style={styles.content}>
         <Text style={styles.title} numberOfLines={2}>
-          {item?.name}
+          {item?.title}
         </Text>
 
         <Text style={styles.subtitle} numberOfLines={1}>
-          {item?.description || 'Pumpkin Spice Ov...'}
+          {item?.subtitle ?? item?.description}
         </Text>
 
-        <View style={styles.footerRow}>
-          <Text style={styles.price}>
-            ${item?.price ? Number(item.price).toFixed(2) : '20.00'}
-          </Text>
+        <View style={styles.footer}>
+          <Text style={styles.price}>{item?.price}</Text>
 
-          <TouchableOpacity
-            style={styles.cartButton}
-            onPress={onAddToCart}
-            activeOpacity={0.8}
-          >
+          <TouchableOpacity onPress={onAddToCart} activeOpacity={0.8}>
             <Image
               source={ICONS.CART}
               style={styles.cartIcon}
@@ -71,81 +65,84 @@ export default Item;
 
 const styles = StyleSheet.create({
   container: {
-    width: '50%',
-    marginTop: METRICS.s(50),
-    marginBottom: -50,
-    paddingTop: METRICS.s(1),
+    width: '51%',
+    height: METRICS.s(240),
+    marginBottom: METRICS.s(20),
   },
+
   cardBg: {
-    ...StyleSheet.absoluteFill,
-    width: '100%',
-    height: '80%',
-  },
-  productImageWrapper: {
     position: 'absolute',
-    top: -80,
-    alignSelf: 'center',
-    zIndex: 10,
-    borderRadius: METRICS.s(16),
-    overflow: 'hidden',
-    shadowColor: COLORS.SHADOW,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
+    top: METRICS.s(53),
+    left: -10,
+    width: '111%',
+    height: METRICS.s(170),
   },
+
   productImage: {
-    width: METRICS.s(100),
+    position: 'absolute',
+    top: 0,
+    left: 50,
+    alignSelf: 'center',
+    width: METRICS.s(98),
     height: METRICS.s(100),
-    borderRadius: METRICS.s(16),
+    borderRadius: METRICS.s(17),
   },
+
   infoButton: {
     position: 'absolute',
-    top: METRICS.s(16),
-    right: METRICS.s(28),
-    zIndex: 10,
+    top: METRICS.s(70),
+    right: METRICS.s(1),
   },
+
   infoIcon: {
-    width: METRICS.s(20),
-    height: METRICS.s(20),
+    width: METRICS.s(22),
+    height: METRICS.s(22),
   },
-  contentContainer: {
-    paddingHorizontal: METRICS.s(20),
-    paddingTop: METRICS.s(40),
-    paddingBottom: METRICS.s(80),
+
+  content: {
+    paddingHorizontal: 5,
+    position: 'absolute',
+    top: METRICS.s(105),
+    left: METRICS.s(17),
+    right: METRICS.s(17),
+    bottom: METRICS.s(26),
   },
+
   title: {
     color: COLORS.WHITE,
-    fontSize: METRICS.s(14),
-    fontWeight: '700',
-    lineHeight: METRICS.s(18),
+    fontSize: Typography.fontSizes.fs15,
+    fontFamily: Typography.fontFamily.Primary.Medium,
   },
+
   subtitle: {
-    color: 'rgba(255, 255, 255, 0.6)',
-    fontSize: METRICS.s(11),
-    marginTop: METRICS.s(4),
+    color: COLORS.WHITE,
+    fontSize: Typography.fontSizes.fs12,
+    fontFamily: Typography.fontFamily.Primary.Regular,
+    marginTop: METRICS.s(3),
+    marginBottom: METRICS.s(10),
   },
-  footerRow: {
+
+  footer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: METRICS.s(12),
   },
+
   price: {
     color: COLORS.WHITE,
-    fontSize: METRICS.s(15),
-    fontWeight: 'bold',
+    fontSize: Typography.fontSizes.fs15,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
   },
-  cartButton: {
-    width: METRICS.s(34),
-    height: METRICS.s(34),
-    borderRadius: METRICS.s(17),
-    backgroundColor: 'rgba(0, 30, 50, 0.6)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+
   cartIcon: {
-    width: '100%',
-    height: '100%',
+    position: 'absolute',
+    bottom: 0,
+    right: -20,
+    width: METRICS.s(25),
+    height: METRICS.s(25),
   },
 });
