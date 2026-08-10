@@ -68,7 +68,7 @@ const CartItem = ({ item, onQuantityChange }) => {
 
                 <TextInput
                   value={quantity}
-                  onChange={updateQuantity}
+                  onChangeText={updateQuantity}
                   keyboardType="number-pad"
                   style={styles.quantityInput}
                 />
@@ -117,7 +117,6 @@ const styles = StyleSheet.create({
     width: '115%',
     alignSelf: 'center',
     height: METRICS.s(195),
-    marginBottom: METRICS.s(22),
   },
 
   cardBackground: {

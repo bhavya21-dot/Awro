@@ -15,6 +15,7 @@ import Cart from './Screens/Dashboard/Cart/Cart';
 import Profile from './Screens/Dashboard/Profile/Profile';
 import Home from './Screens/Dashboard/Home/Home';
 import Placeholder from './Screens/Placeholder';
+import LiveTracking from './Screens/Dashboard/LiveTracking';
 import { ICONS } from './Config';
 import { COLORS } from './Config/AppStyling';
 import { navigationRef } from './Helpers/Navigation';
@@ -41,7 +42,7 @@ const BottomTabs = () => (
   >
     <Tabs.Screen name={CONSTANTS.NAV.HOME} component={Home} />
     <Tabs.Screen name={CONSTANTS.NAV.ORDERS} component={Placeholder} />
-    <Tabs.Screen name={CONSTANTS.NAV.CHAT} component={Placeholder} />
+    <Tabs.Screen name={CONSTANTS.NAV.CHAT} component={LiveTracking} />
     <Tabs.Screen name={CONSTANTS.NAV.PROFILE} component={Profile} />
   </Tabs.Navigator>
 );

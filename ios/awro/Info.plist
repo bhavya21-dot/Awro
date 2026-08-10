@@ -34,9 +34,17 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string/>
+	<string>The app needs to access your location for this</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+    <string>Allow the app to access location in background?</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+    <string>Location access allowed?</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>UIAppFonts</key>
 	<array>
 		<string>AntDesign.ttf</string>

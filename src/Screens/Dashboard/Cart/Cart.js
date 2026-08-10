@@ -9,7 +9,7 @@ import {
   FlatList,
   Alert,
 } from 'react-native';
-import { COLORS, METRICS } from '../../../Config/AppStyling';
+import { COLORS, METRICS, Typography } from '../../../Config/AppStyling';
 import CartItem from '../../../Components/RenderItems/CartItem';
 import { useDispatch, useSelector } from 'react-redux';
 import { getCartItemsRequest } from '../../../Redux/Slices/ProductSlice';
@@ -20,6 +20,16 @@ const DUMMY_CART_ITEMS = [
     title: 'Fruit Salad',
     subtitle: 'Fruit Salad',
     price: 20,
+    quantity: 1,
+    image: {
+      uri: 'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?auto=format&fit=crop&w=300&q=80',
+    },
+  },
+  {
+    id: '2',
+    title: 'Salad Fruit',
+    subtitle: 'none',
+    price: 10,
     quantity: 1,
     image: {
       uri: 'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?auto=format&fit=crop&w=300&q=80',
@@ -180,8 +190,8 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     color: COLORS.WHITE,
-    fontSize: METRICS.ms(11),
-    fontWeight: '700',
+    fontSize: Typography.fontSizes.fs11,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
     letterSpacing: 0.5,
     marginTop: METRICS.s(12),
     marginBottom: METRICS.s(8),
@@ -208,8 +218,8 @@ const styles = StyleSheet.create({
   },
   applyText: {
     color: COLORS.WHITE,
-    fontSize: METRICS.ms(13),
-    fontWeight: '600',
+    fontSize: Typography.fontSizes.fs12,
+    fontFamily: Typography.fontFamily.Primary.Medium,
   },
   couponRow: {
     flexDirection: 'row',
