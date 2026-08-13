@@ -4,3 +4,7 @@ export { default as Footer } from './Footer';
 export { default as TabBarBg } from './TabBarBg';
 export { default as BottomBar } from './BottomBar';
 export { default as AppHeader } from './AppHeader';
+export { default as SearchBar } from './SearchBar';
+export { default as BackBtn } from './BackBtn';
+export { default as SectionTabs } from './SectionTabs';
+export { default as CounterBtn } from './CounterBtn';

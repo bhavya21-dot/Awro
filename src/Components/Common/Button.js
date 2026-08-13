@@ -1,25 +1,38 @@
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import React, { memo } from 'react';
-import { COLORS } from '../../Config/AppStyling';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  ImageBackground,
+} from 'react-native';
+import React from 'react';
+import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
+import { ICONS } from '../../Config';
 
 const Button = ({ text, onPress, style, btnHeight, disabled }) => {
   return (
-    <TouchableOpacity
-      style={[disabled ? styles.disabledBtn : styles.loginButton, style]}
-      onPress={onPress}
-      activeOpacity={0.8}
-      disabled={disabled}
+    <ImageBackground
+      source={ICONS.BUTTONBG}
+      resizeMode="cover"
+      style={[styles.loginButton, style]}
     >
-      {disabled ? (
-        <View style={styles.disabledBtn}>
-          <Text style={styles.disabledText}>{text}</Text>
-        </View>
-      ) : (
-        <View style={[styles.loginGradient, btnHeight]}>
-          <Text style={styles.loginText}>{text}</Text>
-        </View>
-      )}
-    </TouchableOpacity>
+      <TouchableOpacity
+        style={disabled && styles.disabledBtn}
+        onPress={onPress}
+        activeOpacity={0.8}
+        disabled={disabled}
+      >
+        {disabled ? (
+          <View style={styles.disabledBtn}>
+            <Text style={styles.disabledText}>{text}</Text>
+          </View>
+        ) : (
+          <View style={[styles.loginGradient, btnHeight]}>
+            <Text style={styles.loginText}>{text}</Text>
+          </View>
+        )}
+      </TouchableOpacity>
+    </ImageBackground>
   );
 };
 
@@ -27,25 +40,26 @@ export default Button;
 
 const styles = StyleSheet.create({
   loginButton: {
-    borderRadius: 24,
+    width: '100%',
     overflow: 'hidden',
-    marginBottom: 18,
-    backgroundColor: '#cf9f2f',
-    shadowColor: '#000',
+    borderRadius: METRICS.s(22),
+    marginBottom: METRICS.s(16),
+    backgroundColor: COLORS.ACCENT,
+    shadowColor: COLORS.SHADOW,
     shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 12,
-    shadowOpacity: 0.5,
-    borderColor: '#000',
+    shadowRadius: METRICS.s(8),
+    shadowOpacity: 0.6,
+    borderColor: COLORS.BLACK,
     borderWidth: StyleSheet.hairlineWidth,
   },
   loginText: {
     color: COLORS.WHITE,
-    fontSize: 16,
-    //fontFamily: Typography.fontFamily.Primary.SemiBold,
+    fontSize: Typography.fontSizes.fs16,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
     alignSelf: 'center',
   },
   loginGradient: {
-    height: 60,
+    height: METRICS.s(55),
     paddingVertical: 1,
     alignItems: 'center',
     justifyContent: 'center',
@@ -53,16 +67,16 @@ const styles = StyleSheet.create({
   disabledBtn: {
     overflow: 'hidden',
     paddingVertical: 1,
-    height: 60,
-    //backgroundColor: COLORS.GRAY_900,
-    borderRadius: 12,
+    height: METRICS.s(55),
+    backgroundColor: COLORS.GRAY_900,
+    borderRadius: METRICS.s(10),
     alignItems: 'center',
     justifyContent: 'center',
   },
   disabledText: {
     color: COLORS.WHITE,
-    fontSize: 16,
-    //fontFamily: Typography.fontFamily.Primary.SemiBold,
+    fontSize: Typography.fontSizes.fs16,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
     color: COLORS.WHITE,
     alignSelf: 'center',
   },

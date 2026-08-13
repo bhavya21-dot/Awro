@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View, Image } from 'react-native';
 import React from 'react';
 import { ICONS } from '../../Config';
+import { METRICS } from '../../Config/AppStyling';
 const AppHeader = () => {
   return (
     <View style={styles.container}>
@@ -20,7 +21,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: 'transparent',
-    height: 60,
+    height: METRICS.s(46),
     //marginBottom: 50,
   },
   right: {

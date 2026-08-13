@@ -16,6 +16,12 @@ export const ICONS = {
   ITEMCARD: require('../Assets/Icons/itemDetailsCard.png'),
   INFO: require('../Assets/Icons/info.png'),
   DROPDOWN: require('../Assets/Icons/dropdownIcon.png'),
+  RIGHTARROW: require('../Assets/Icons/arrowRight.png'),
+  SEARCH: require('../Assets/Icons/search.png'),
+  PROMO: require('../Assets/Icons/promo.png'),
+  BACK: require('../Assets/Icons/back.png'),
+  LOGOUT: require('../Assets/Icons/logout.png'),
+  LOGOUTMODAL: require('../Assets/Icons/logoutmain.png'),
 
   TABBARBG: require('../Assets/Icons/bottomTabImage.png'),
   HOME: require('../Assets/Icons/deselectHome.png'),
@@ -28,4 +34,6 @@ export const ICONS = {
   PROFILESELECTED: require('../Assets/Icons/selectedProfile.png'),
 
   MAINBG: require('../Assets/Icons/mainbg.png'),
+  MODALBACK: require('../Assets/Icons/modalBackImage.png'),
+  BUTTONBG: require('../Assets/Icons/roundBack.png'),
 };

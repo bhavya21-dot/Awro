@@ -1,0 +1,58 @@
+{
+  "buttons": {
+    "login": "Login",
+    "logout": "Logout",
+    "apply": "Apply",
+    "applied": "Applied",
+    "remove": "Remove",
+    "cartpay": "Pay To Continue",
+    "cancel": "CANCEL",
+    "logoutmodal": "LOGOUT"
+  },
+  "labels": {
+    "email": "Email ID",
+    "password": "Password",
+    "remember": "Remember me",
+    "forgot": "Forgot Password?",
+    "noacc": "Don't have an account?",
+    "createacc": "Create New"
+  },
+  "titles": {
+    "delivery": "Schedule Delivery",
+    "date": "Date",
+    "time": "Time",
+    "location": "Location",
+    "note": "Note",
+    "summary": "Summary",
+    "price": "Price",
+    "deliverycharge": "Delivery Charge",
+    "discount": "Discount",
+    "total": "Total",
+    "applycoupon": "Apply Coupon"
+  },
+  "texts": {
+    "free": "Free",
+    "selectquantity": "SELECT QUANTITY",
+    "selectquantityforall": "SET QUANTITY FOR ALL CART PRODUCTS",
+    "privacypolicy": "Privacy Policy",
+    "termsofuse": "Terms of Use",
+    "entercred": "Enter credentials to continue",
+    "whatsonmind":"What's on Your Mind? "
+  },
+  "placeholders": {
+    "enterquantity": "Enter quantity...",
+    "searchloc": "Search Location...",
+    "notes": "Enter your notes",
+    "deliverytime": "Select a delivery time",
+    "deliverydate": "Select date",
+    "enteremail": "Enter your email",
+    "enterpassword": "Enter your password"
+  },
+  "msg": {
+    "logout": "Are you sure you want to logout?"
+  },
+  "tabs":{
+    "current": "Current",
+    "partner": "Partner Marketplace"
+  }
+}

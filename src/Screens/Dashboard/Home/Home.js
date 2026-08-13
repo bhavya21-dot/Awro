@@ -1,7 +1,7 @@
-import { StyleSheet, Alert, FlatList } from 'react-native';
+import { StyleSheet, Alert, FlatList, Text, View } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppHeader } from '../../../Components/Common';
+import { AppHeader, SectionTabs } from '../../../Components/Common';
 import Item from '../../../Components/RenderItems/Item';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -9,58 +9,33 @@ import {
   getProductRequest,
   resetCart,
 } from '../../../Redux/Slices/ProductSlice';
-
-const FOOD_ITEMS = [
-  {
-    id: '1',
-    title: 'Pumpkin Spice Overnight Oats',
-    subtitle: 'Pumpkin Spice Ov...',
-    price: '$20.00',
-    image: {
-      uri: 'https://static01.nyt.com/images/2016/09/27/dining/27COOKING-PUMPKIN-OATMEAL2/27COOKING-PUMPKIN-OATMEAL2-jumbo.jpg',
-    },
-  },
-  {
-    id: '2',
-    title: 'Summer Watermelon Salad',
-    subtitle: 'Summer Waterm...',
-    price: '$15.00',
-    image: {
-      uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQto5KhBekZxUsSGS6_NUk6RsbRk_UGcqfxda_iZtizcNpsJb2tjZbZUI8&s=10',
-    },
-  },
-  {
-    id: '3',
-    title: 'Quinoa Salad Bowl',
-    subtitle: 'Quinoa Salad Bowl',
-    price: '$12.00',
-    image: {
-      uri: 'https://therecipewell.com/wp-content/uploads/2019/07/Quinoa-Chickpea-Lemon-Dill-Salad-5.jpg',
-    },
-  },
-];
+import { COLORS, METRICS, Typography } from '../../../Config/AppStyling';
+import { i18nKey } from '../../../i18n/locales/keys';
+import { useTranslation } from 'react-i18next';
 
 const Home = () => {
+  const { t } = useTranslation();
   //console.log('Token on Home: ', GLOBAL.userToken);
   const dispatch = useDispatch();
   const { getProductRes, cartRes } = useSelector(state => state.product);
   const [productsArray, setProductsArray] = useState([]);
   //console.log(productsArray);
+  const [activeTab, setActiveTab] = useState('Current');
 
-  // useEffect(() => {
-  //   dispatch(getProductRequest());
-  // }, [dispatch]);
+  useEffect(() => {
+    dispatch(getProductRequest());
+  }, [dispatch]);
 
-  // useEffect(() => {
-  //   if (!getProductRes) return;
+  useEffect(() => {
+    if (!getProductRes) return;
 
-  //   const { status, response } = getProductRes;
-  //   console.log('Response on Home: ', response);
+    const { status, response } = getProductRes;
+    //console.log('Response on Home: ', response);
 
-  //   if (response?.data) {
-  //     setProductsArray(response?.data);
-  //   }
-  // }, [getProductRes]);
+    if (response?.data) {
+      setProductsArray(response?.data);
+    }
+  }, [getProductRes]);
 
   const addToCart = item => {
     const payload = {
@@ -68,7 +43,7 @@ const Home = () => {
         {
           foodId: item.id,
           itemCount: 1,
-          price: parseFloat(item.price),
+          price: Number(item.price.slice(1)),
           businessId: 4,
           businessProductId: 20,
           scheduleDateId: 12,
@@ -83,7 +58,7 @@ const Home = () => {
     if (!cartRes) return;
 
     const { status, response } = cartRes;
-    console.log('Cart Response: ', response);
+    //console.log('Cart Response: ', response);
 
     if (response?.data) {
       Alert.alert('Success', 'Item added to cart');
@@ -95,12 +70,23 @@ const Home = () => {
     return <Item item={item} onAddToCart={() => addToCart(item)} />;
   };
   return (
-    <SafeAreaView style={{ flex: 1 }}>
+    <SafeAreaView style={styles.safe}>
       <AppHeader />
+
+      <View style={{ paddingHorizontal: METRICS.s(8) }}>
+        <SectionTabs
+          option1={t(i18nKey.TABS.CURRENT)}
+          option2={t(i18nKey.TABS.MARKETPLACE)}
+          setActiveTab={setActiveTab}
+          activeTab={activeTab}
+        />
+      </View>
+
+      <Text style={styles.titleText}>{t(i18nKey.TEXTS.WHATSONMIND)}</Text>
 
       <FlatList
         contentContainerStyle={styles.list}
-        data={FOOD_ITEMS}
+        data={productsArray}
         columnWrapperStyle={styles.row}
         numColumns={2}
         showsVerticalScrollIndicator={false}
@@ -114,12 +100,21 @@ const Home = () => {
 export default Home;
 
 const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+  },
   list: {
-    marginTop: 80,
-    paddingRight: 10,
-    paddingBottom: 50,
+    marginTop: METRICS.s(20),
+    paddingRight: METRICS.s(8),
+    paddingBottom: METRICS.s(50),
   },
   row: {
     justifyContent: 'space-between',
+  },
+  titleText: {
+    color: COLORS.WHITE,
+    fontSize: Typography.fontSizes.fs16,
+    fontFamily: Typography.fontFamily.Primary.Bold,
+    paddingHorizontal: METRICS.s(12),
   },
 });

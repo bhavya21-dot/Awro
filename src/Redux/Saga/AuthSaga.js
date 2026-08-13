@@ -5,6 +5,9 @@ import {
   loginFailed,
   loginrequest,
   loginSuccess,
+  logoutFailed,
+  logoutRequest,
+  logoutSuccess,
   refreshTokenFailed,
   refreshTokenRequest,
   refreshTokenSuccess,
@@ -39,9 +42,23 @@ const loginSaga = function* loginWorkerSaga({ payload }) {
   }
 };
 
+const logoutSaga = function* logoutWorkerSaga({ payload }) {
+  try {
+    const response = yield call(apiService.logout, payload);
+    if (response) {
+      yield put(logoutSuccess(response));
+    } else {
+      yield put(logoutFailed(response));
+    }
+  } catch (error) {
+    yield put(logoutFailed({ message: error?.message }));
+  }
+};
+
 export function* watchAuthSaga() {
   yield all([
     takeEvery(refreshTokenRequest.type, refreshTokenSaga),
     takeEvery(loginrequest.type, loginSaga),
+    takeEvery(logoutRequest.type, logoutSaga),
   ]);
 }

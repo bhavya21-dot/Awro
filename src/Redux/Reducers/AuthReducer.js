@@ -18,13 +18,28 @@ const authReducer = {
   },
   loginSuccess: (state, action) => {
     state.loginRes = { status: 'SUCCESS', response: action.payload };
-    state.userToken = action.payload?.userToken;
   },
   loginFailed: (state, action) => {
     state.loginRes = { status: 'FAILED', response: action.payload };
   },
   setToken: (state, action) => {
     state.userToken = action.payload;
+  },
+
+  // --------------- Logout ---------------
+
+  logoutRequest: state => {
+    state.logoutRes = { status: 'NULL', response: null };
+  },
+  logoutSuccess: (state, action) => {
+    state.logoutRes = { status: 'SUCCESS', response: action.payload };
+  },
+  logoutFailed: (state, action) => {
+    state.logoutRes = { status: 'FAILED', response: action.payload };
+  },
+  logout: state => {
+    state.userToken = null;
+    state.logoutRes = { status: 'NULL', response: null };
   },
 };
 

@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Input, Button, Footer } from '../../Components/Common';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS, Typography } from '../../Config/AppStyling';
+import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import LoaderModal from '../../Components/Modals/LoaderModal';
 import { navigate } from '../../Helpers/Navigation';
 import { CONSTANTS } from '../../Config/Constants';
@@ -19,11 +19,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   loginrequest,
   refreshTokenRequest,
+  setToken,
 } from '../../Redux/Slices/AuthSlice';
 import { ICONS } from '../../Config';
 import { reduxStorage } from '../../Redux/Storage/index';
+import { useTranslation } from 'react-i18next';
+import { i18nKey } from '../../i18n/locales/keys';
 
 const LoginScreen = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { refreshRes, loginRes } = useSelector(state => state.auth);
   const [email, setEmail] = useState('');
@@ -53,18 +57,24 @@ const LoginScreen = () => {
       role: 1,
     };
     dispatch(loginrequest(payload));
+    setVisible(true);
   };
   useEffect(() => {
     if (!loginRes) return;
 
     const { status, response } = loginRes;
 
+    if (!response) return;
+    console.log('Login Response: ', response);
     if (response?.message.includes('success')) {
+      dispatch(setToken(response?.userToken));
       if (rememberMe) {
         reduxStorage.setItem('user-token', response?.userToken);
+        console.log('Token saved in the device storage');
       }
-      navigate(CONSTANTS.NAV.MAIN);
+      //navigate(CONSTANTS.NAV.MAIN);
     }
+    setVisible(false);
   }, [loginRes]);
 
   return (
@@ -75,21 +85,19 @@ const LoginScreen = () => {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Logo Section */}
-
           <Image source={ICONS.LOGO} resizeMode="cover" />
 
           <Text style={styles.headerSubtitle}>
-            Enter credentials to continue
+            {t(i18nKey.TEXTS.ENTERCRED)}
           </Text>
 
           <View style={styles.formContainer}>
             <Input
-              label="Email ID"
+              label={t(i18nKey.LABELS.EMAIL)}
               value={email}
               onChangeText={setEmail}
               returnKeyType="next"
-              placeholder="Enter your email"
+              placeholder={t(i18nKey.PLACEHOLDERS.EMAIL)}
               placeholderTextColor={COLORS.GRAY_350}
               onSubmitEditing={() => passwordRef?.current?.focus()}
               autoFocus={true}
@@ -98,10 +106,10 @@ const LoginScreen = () => {
 
             <Input
               ref={passwordRef}
-              label="Password"
+              label={t(i18nKey.LABELS.PASSWORD)}
               value={password}
               onChangeText={setPassword}
-              placeholder="Enter your password"
+              placeholder={t(i18nKey.PLACEHOLDERS.PASSWORD)}
               returnKeyType="done"
               placeholderTextColor={COLORS.GRAY_350}
               onSubmitEditing={() => Keyboard.dismiss()}
@@ -121,25 +129,32 @@ const LoginScreen = () => {
                   source={rememberMe ? ICONS.REMEMBER : ICONS.NOTREMEMBER}
                   color={COLORS.WHITE}
                 />
-                <Text style={styles.rememberText}>Remember me</Text>
+                <Text style={styles.rememberText}>
+                  {t(i18nKey.LABELS.REMEMBER)}
+                </Text>
               </TouchableOpacity>
 
               <TouchableOpacity>
-                <Text style={styles.forgotText}>Forgot Password?</Text>
+                <Text style={styles.forgotText}>
+                  {t(i18nKey.LABELS.FORGOT)}
+                </Text>
               </TouchableOpacity>
             </View>
 
-            <Button text="Login" onPress={handleLogin} />
+            <Button text={t(i18nKey.BUTTONS.LOGIN)} onPress={handleLogin} />
 
             <View style={styles.dividerContainer}>
               <Image source={ICONS.CONTINUE} resizeMode="cover" />
             </View>
 
-            <Footer text="Don't have an account?" type="Create New" />
+            <Footer
+              text={t(i18nKey.LABELS.NOACC)}
+              type={t(i18nKey.LABELS.CREATEACC)}
+            />
           </View>
         </ScrollView>
       </SafeAreaView>
-      <LoaderModal visible={visible} message="Loading..." />
+      <LoaderModal visible={visible} />
     </>
   );
 };
@@ -154,54 +169,25 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 28,
-    paddingVertical: 20,
+    paddingHorizontal: METRICS.s(24),
+    paddingVertical: METRICS.s(18),
     alignItems: 'center',
   },
   headerSubtitle: {
-    marginTop: 50,
-    color: '#E1F1FF',
+    marginTop: METRICS.s(48),
+    color: COLORS.BLUE_WHITE,
     fontSize: Typography.fontSizes.fs14,
     fontFamily: Typography.fontFamily.Primary.Medium,
-    marginBottom: 35,
+    marginBottom: METRICS.s(30),
   },
   formContainer: {
     width: '100%',
-  },
-  label: {
-    color: '#E1F1FF',
-    fontSize: 14,
-    marginBottom: 8,
-  },
-  inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.3)',
-    paddingBottom: 8,
-  },
-  inputIcon: {
-    marginRight: 10,
-  },
-  inputContainer: {
-    flex: 1,
-  },
-  inputText: {
-    color: '#ffffff',
-    fontSize: 15,
-  },
-  placeholderText: {
-    color: 'rgba(255, 255, 255, 0.4)',
-    fontSize: 15,
-  },
-  eyeIcon: {
-    padding: 4,
   },
   optionsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 30,
+    marginBottom: METRICS.s(26),
   },
   checkboxContainer: {
     flexDirection: 'row',
@@ -211,46 +197,16 @@ const styles = StyleSheet.create({
     color: COLORS.WHITE,
     fontSize: Typography.fontSizes.fs14,
     fontFamily: Typography.fontFamily.Primary.SemiBold,
-    marginLeft: 6,
+    marginLeft: METRICS.s(6),
   },
   forgotText: {
     color: COLORS.WHITE,
     fontSize: Typography.fontSizes.fs14,
     fontFamily: Typography.fontFamily.Primary.SemiBold,
   },
-  loginBtnContainer: {
-    borderRadius: 25,
-    overflow: 'hidden',
-    shadowColor: COLORS.SHADOW,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 5,
-  },
-  loginGradient: {
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 25,
-  },
-  loginText: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
   dividerContainer: {
     alignItems: 'center',
-    marginTop: 1,
-    marginBottom: 30,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.2)',
-  },
-  dividerText: {
-    color: '#E1F1FF',
-    paddingHorizontal: 12,
-    fontSize: 13,
+    marginTop: METRICS.s(1),
+    marginBottom: METRICS.s(26),
   },
 });

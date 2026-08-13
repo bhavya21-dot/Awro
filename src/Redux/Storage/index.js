@@ -9,10 +9,11 @@ export const reduxStorage = {
     return value;
   },
   removeItem: key => {
-    if (typeof storage.delete === 'function') {
-      storage.delete(key);
-    } else if (typeof storage.removeItem === 'function') {
-      storage.removeItem(key);
-    }
+    // if (typeof storage.delete === 'function') {
+    //   storage.delete(key);
+    // } else if (typeof storage.removeItem === 'function') {
+    //   storage.removeItem(key);
+    // }
+    storage.remove(key);
   },
 };

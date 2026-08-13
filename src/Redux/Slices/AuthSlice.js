@@ -22,6 +22,10 @@ export const {
   loginSuccess,
   loginrequest,
   setToken,
+  logoutFailed,
+  logoutRequest,
+  logoutSuccess,
+  logout,
 } = authSlice.actions;
 
 const authReducer = authSlice.reducer;

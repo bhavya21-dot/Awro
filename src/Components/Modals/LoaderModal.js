@@ -7,9 +7,9 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import React from 'react';
-import { COLORS } from '../../Config/AppStyling';
+import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 
-const LoaderModal = ({ visible, message }) => {
+const LoaderModal = ({ visible, message = 'Loading...' }) => {
   return (
     <Modal visible={visible} transparent={true} animationType="fade">
       <TouchableOpacity style={styles.overlay} activeOpacity={1}>
@@ -32,19 +32,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   container: {
-    backgroundColor: '#E5A22B',
-    padding: 14,
+    backgroundColor: COLORS.ACCENT,
+    padding: METRICS.s(12),
     //flexDirection: 'row',
     width: '26%',
     height: '11%',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 15,
-    borderRadius: 16,
+    gap: METRICS.s(13),
+    borderRadius: METRICS.s(14),
   },
   message: {
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: Typography.fontSizes.fs14,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
     color: COLORS.WHITE,
   },
 });

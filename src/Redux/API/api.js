@@ -25,8 +25,7 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   config => {
-    console.log('--- EXACT REQUEST SENT BY APP ---');
-    console.log('URL:', config.baseURL + config.url);
+    console.log('--- REQUEST SENT BY APP ---');
     console.log('Headers:', JSON.stringify(config.headers, null, 2));
     console.log('Body:', JSON.stringify(config.data, null, 2));
 
@@ -47,7 +46,12 @@ export const API = {
   LOGIN: '/auth/login',
   GETPRODUCTS: '/product/list?page=1&limit=10',
   ADDTOCART: '/cart/add-to-cart',
-  GETCARTITEMS: '/cart/cart-items',
+  GETCARTITEMS: '/cart/cart-items-v2',
+  GETCOUPONS: '/coupon/list',
+  APPLYCOUPON: '/coupon/apply',
+  GETLOCATION: '/order/locations',
+  CREATEORDER: '/order/create-order',
+  LOGOUT: '/auth/logout',
 };
 
 export const apiService = {
@@ -113,5 +117,64 @@ export const apiService = {
         console.log('Error while getting cart items: ', error);
         throw error;
       });
+  },
+  getCoupons() {
+    return apiClient
+      .get(API.GETCOUPONS, {
+        headers: {
+          Authorization: `Bearer ${GLOBAL.userToken}`,
+        },
+      })
+      .then(response => response?.data)
+      .catch(error => {
+        console.log('Error while getting coupons: ', error);
+        throw error;
+      });
+  },
+  applyCoupon(params) {
+    return apiClient
+      .post(API.APPLYCOUPON, params, {
+        headers: {
+          Authorization: `Bearer ${GLOBAL.userToken}`,
+        },
+      })
+      .then(response => response?.data)
+      .catch(error => {
+        console.log('Error while applying coupon: ', error);
+        throw error;
+      });
+  },
+  getLocation() {
+    return apiClient
+      .get(API.GETLOCATION, {
+        headers: {
+          Authorization: `Bearer ${GLOBAL.userToken}`,
+        },
+      })
+      .then(response => response?.data)
+      .catch(error => {
+        console.log('Error while fetching location: ', error);
+        throw error;
+      });
+  },
+  createOrder(params) {
+    return apiClient
+      .post(API.CREATEORDER, params, {
+        headers: {
+          Authorization: `Bearer ${GLOBAL.userToken}`,
+        },
+      })
+      .then(response => response?.data)
+      .catch(error => {
+        console.log('Error while creating order: ', error);
+        throw error;
+      });
+  },
+  logout(params) {
+    return apiClient.post(API.LOGOUT, params, {
+      headers: {
+        Authorization: `Bearer ${GLOBAL.userToken}`,
+      },
+    });
   },
 };

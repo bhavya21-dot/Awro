@@ -1,6 +1,13 @@
 export const CONSTANTS = {
   BUTTONS: {
     LOGIN: 'Login',
+    LOGOUT: 'Logout',
+    APPLY: 'Apply',
+    APPLIED: 'Applied',
+    REMOVE: 'Remove',
+    CARTPAY: 'Pay To Continue',
+    CANCEL: 'CANCEL',
+    LOGOUTMODAL: 'LOGOUT',
   },
 
   NAV: {
@@ -13,5 +20,47 @@ export const CONSTANTS = {
     CART: 'Cart',
     PROFILE: 'Profile',
     CHAT: 'Chat',
+    COUPON: 'Coupon',
+  },
+
+  LABELS: {
+    EMAIL: 'Email ID',
+    PASSWORD: 'Password',
+    REMEMBER: 'Remember me',
+    FORGOT: 'Forgot Password?',
+    NOACC: "Don't have an account?",
+    CREATEACC: 'Create New',
+  },
+
+  TITLES: {
+    DELIVERY: 'Schedule Delivery',
+    DATE: 'Date',
+    TIME: 'Time',
+    LOCATION: 'Location',
+    NOTE: 'Note',
+    SUMMARY: 'Summary',
+    PRICE: 'Price',
+    DELIVERYCHARGE: 'Delivery Charge',
+    DISCOUNT: 'Discount',
+    TOTAL: 'Total',
+    APPLYCOUPON: 'Apply Coupon',
+  },
+  TEXTS: {
+    FREE: 'Free',
+    SELECTQUANTITY: 'SELECT QUANTITY',
+    SELECTQUANTITYFORALL: 'SET QUANTITY FOR ALL CART PRODUCTS',
+    PRIVACYPOLICY: 'Privacy Policy',
+    TERMSOFUSE: 'Terms of Use',
+    ENTERCRED: 'Enter credentials to continue',
+  },
+  PLACEHOLDERS: {
+    ENTERQUANTITY: 'Enter quantity...',
+    SEARCHLOC: 'Search Location...',
+    NOTES: 'Enter your notes',
+    DELIVERYTIME: 'Select a delivery time',
+    DELIVERYDATE: 'Select date',
+  },
+  MSG: {
+    LOGOUT: 'Are you sure you want to logout?',
   },
 };

@@ -1,10 +1,12 @@
 import { StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
 import React from 'react';
-import FontAwesome from 'react-native-vector-icons/FontAwesome';
-import { COLORS, Typography } from '../../Config/AppStyling';
+import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import { ICONS } from '../../Config';
+import { useTranslation } from 'react-i18next';
+import { i18nKey } from '../../i18n/locales/keys';
 
 const Footer = ({ text, type }) => {
+  const { t } = useTranslation();
   return (
     <>
       <View style={styles.socialRow}>
@@ -24,14 +26,13 @@ const Footer = ({ text, type }) => {
         </TouchableOpacity>
       </View>
 
-      {/* Links */}
       <View style={styles.legalLinksRow}>
         <TouchableOpacity>
-          <Text style={styles.legalText}>Privacy Policy</Text>
+          <Text style={styles.legalText}>{t(i18nKey.TEXTS.PRIVACYPOLICY)}</Text>
         </TouchableOpacity>
         <Text style={styles.legalDivider}>|</Text>
         <TouchableOpacity>
-          <Text style={styles.legalText}>Terms of Use</Text>
+          <Text style={styles.legalText}>{t(i18nKey.TEXTS.TERMSOFUSE)}</Text>
         </TouchableOpacity>
       </View>
     </>
@@ -44,18 +45,18 @@ const styles = StyleSheet.create({
   socialRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: 16,
-    marginBottom: 35,
+    gap: METRICS.s(14),
+    marginBottom: METRICS.s(33),
   },
 
   footerRow: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: METRICS.s(18),
   },
   footerText: {
-    color: '#E1F1FF',
+    color: COLORS.BLUE_WHITE,
     fontSize: Typography.fontSizes.fs13,
     fontFamily: Typography.fontFamily.Primary.Medium,
   },
@@ -72,13 +73,13 @@ const styles = StyleSheet.create({
     gap: 15,
   },
   legalText: {
-    color: '#E1F1FF',
+    color: COLORS.BLUE_WHITE,
     fontSize: Typography.fontSizes.fs12,
     fontFamily: Typography.fontFamily.Primary.Medium,
     textDecorationLine: 'underline',
   },
   legalDivider: {
-    color: '#E1F1FF',
-    fontSize: 13,
+    color: COLORS.BLUE_WHITE,
+    fontSize: Typography.fontSizes.fs13,
   },
 });

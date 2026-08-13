@@ -10,16 +10,16 @@ const CARD_WIDTH = (METRICS.screenWidth - PADDING * 2 - GAP) / 2;
 const Item = ({ item, onAddToCart, onInfoPress }) => {
   return (
     <View style={styles.container}>
-      {/* Required food-card border image */}
       <Image
         source={ICONS.ITEMCARD}
         style={styles.cardBg}
         resizeMode="stretch"
       />
 
-      {/* Product image overlapping the top of the card */}
       <Image
-        source={item?.image}
+        source={{
+          uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5s3uC1OmADS5mdpNCD_yFJKa2aK5qXr8JLA7Ya--7cIA5cu-hHOFdihk&s=10',
+        }}
         style={styles.productImage}
         resizeMode="cover"
       />
@@ -38,7 +38,7 @@ const Item = ({ item, onAddToCart, onInfoPress }) => {
 
       <View style={styles.content}>
         <Text style={styles.title} numberOfLines={2}>
-          {item?.title}
+          {item?.name}
         </Text>
 
         <Text style={styles.subtitle} numberOfLines={1}>
@@ -46,7 +46,7 @@ const Item = ({ item, onAddToCart, onInfoPress }) => {
         </Text>
 
         <View style={styles.footer}>
-          <Text style={styles.price}>{item?.price}</Text>
+          <Text style={styles.price}>${item?.price}</Text>
 
           <TouchableOpacity onPress={onAddToCart} activeOpacity={0.8}>
             <Image
@@ -67,7 +67,6 @@ const styles = StyleSheet.create({
   container: {
     width: '51%',
     height: METRICS.s(240),
-    marginBottom: METRICS.s(20),
   },
 
   cardBg: {
@@ -91,7 +90,7 @@ const styles = StyleSheet.create({
   infoButton: {
     position: 'absolute',
     top: METRICS.s(70),
-    right: METRICS.s(1),
+    right: METRICS.s(6),
   },
 
   infoIcon: {
@@ -100,7 +99,7 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    paddingHorizontal: 5,
+    paddingHorizontal: METRICS.s(3),
     position: 'absolute',
     top: METRICS.s(105),
     left: METRICS.s(17),
@@ -126,7 +125,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 20,
+    bottom: 40,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -140,9 +139,9 @@ const styles = StyleSheet.create({
 
   cartIcon: {
     position: 'absolute',
-    bottom: 0,
-    right: -20,
-    width: METRICS.s(25),
-    height: METRICS.s(25),
+    bottom: -16,
+    right: 0,
+    width: METRICS.s(30),
+    height: METRICS.s(30),
   },
 });

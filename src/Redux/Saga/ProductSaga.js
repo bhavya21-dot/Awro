@@ -4,9 +4,21 @@ import {
   addToCartFailed,
   addToCartRequest,
   addToCartSuccess,
+  applyCouponFailed,
+  applyCouponRequest,
+  applyCouponSuccess,
+  createOrderFailed,
+  createOrderRequest,
+  createOrderSuccess,
   getCartItemsFailed,
   getCartItemsRequest,
   getCartItemsSuccess,
+  getCouponsFailed,
+  getCouponsRequest,
+  getCouponsSuccess,
+  getLocationFailed,
+  getLocationRequest,
+  getLocationSuccess,
   getProductFailed,
   getProductRequest,
   getProductSuccess,
@@ -38,7 +50,7 @@ const addToCartSaga = function* addToCartWorkerSaga({ payload }) {
   }
 };
 
-const getCartItems = function* getCartItemsWorkerSaga({ payload }) {
+const getCartItems = function* getCartItemsWorkerSaga() {
   try {
     const response = yield call(apiService.getCartItems);
     if (response) {
@@ -51,10 +63,66 @@ const getCartItems = function* getCartItemsWorkerSaga({ payload }) {
   }
 };
 
+const getCoupons = function* getCouponsWorkerSaga() {
+  try {
+    const response = yield call(apiService.getCoupons);
+    if (response) {
+      yield put(getCouponsSuccess(response));
+    } else {
+      yield put(getCouponsFailed(response));
+    }
+  } catch (error) {
+    yield put(getCouponsFailed({ message: error?.message }));
+  }
+};
+
+const applyCoupon = function* applyCouponsWorkerSaga({ payload }) {
+  try {
+    const response = yield call(apiService.applyCoupon, payload);
+    if (response) {
+      yield put(applyCouponSuccess(response));
+    } else {
+      yield put(applyCouponFailed(response));
+    }
+  } catch (error) {
+    yield put(applyCouponFailed({ message: error?.message }));
+  }
+};
+
+const getLocation = function* getLocationWorkerSaga() {
+  try {
+    const response = yield call(apiService.getLocation);
+    if (response) {
+      yield put(getLocationSuccess(response));
+    } else {
+      yield put(getLocationFailed(response));
+    }
+  } catch (error) {
+    yield put(getLocationFailed({ message: error?.message }));
+  }
+};
+
+const createOrder = function* createOrderWorkerSaga({ payload }) {
+  try {
+    const response = yield call(apiService.createOrder, payload);
+    if (response) {
+      yield put(createOrderSuccess(response));
+    } else {
+      yield put(createOrderFailed(response));
+    }
+  } catch (error) {
+    yield put(createOrderFailed({ message: error?.message }));
+  }
+};
+
 export function* watchProductSaga() {
   yield all([
     takeEvery(getProductRequest.type, getProductsSaga),
     takeEvery(addToCartRequest.type, addToCartSaga),
     takeEvery(getCartItemsRequest.type, getCartItems),
+    takeEvery(getCouponsRequest.type, getCoupons),
+    takeEvery(applyCouponRequest.type, applyCoupon),
+    takeEvery(getLocationRequest.type, getLocation),
+    takeEvery(createOrderRequest.type, createOrder),
   ]);
 }

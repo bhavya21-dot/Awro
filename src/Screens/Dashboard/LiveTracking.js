@@ -24,15 +24,15 @@ const LiveTracking = () => {
           long: location.coords.longitude,
           timestamp: location.timestamp,
         };
-        console.log(
-          '[Background Location Captured]:',
-          newCoords.lat,
-          newCoords.long,
-        );
+        // console.log(
+        //   '[Background Location Captured]:',
+        //   newCoords.lat,
+        //   newCoords.long,
+        // );
         setRouteCoordinates(prev => [...prev, newCoords]);
       },
       error => {
-        console.warn('[Location Error]:', error);
+        console.log('[Location Error]:', error);
       },
     );
 
@@ -65,7 +65,7 @@ const LiveTracking = () => {
     setTracking(true);
 
     const state = await BackgroundGeolocation.start();
-    console.log('Tracking started native state:', state.enabled);
+    //.log('Tracking started native state:', state.enabled);
   };
 
   const stop = async () => {
@@ -75,7 +75,7 @@ const LiveTracking = () => {
     setRouteCoordinates(prev => {
       if (prev.length > 0) {
         const routeEntry = {
-          routeId: `Route-${Date.now()}`,
+          routeId: `Route-${Math.random().toFixed(4)}`,
           name: `Route ${routes.length + 1}`,
           startPoint: prev[0],
           endPoint: prev[prev.length - 1],
@@ -127,7 +127,7 @@ const LiveTracking = () => {
         disabled={disable}
       >
         <Text style={styles.applyText}>
-          {disable ? `Tracking (${routeCoordinates.length} pts)...` : 'Start'}
+          {disable ? `Tracking (${routeCoordinates.length})...` : 'Start'}
         </Text>
       </TouchableOpacity>
 

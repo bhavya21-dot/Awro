@@ -1,8 +1,10 @@
 import { StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
 import React from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import TabBarBg from './TabBarBg';
 import { COLORS, METRICS } from '../../Config/AppStyling';
 import { ICONS } from '../../Config';
+import { useSelector } from 'react-redux';
 
 const TAB_ICONS = {
   Home: {
@@ -24,22 +26,33 @@ const TAB_ICONS = {
 };
 
 const BottomBar = ({ state, descriptors, navigation }) => {
+  const { cartItems } = useSelector(state => state.product);
+  const count = cartItems.length;
+  const insets = useSafeAreaInsets();
+
   return (
     <View style={styles.container}>
       <TabBarBg />
+
       <TouchableOpacity
         style={styles.centerButtonWrapper}
         activeOpacity={0.85}
         onPress={() => navigation.navigate('Cart')}
       >
-        <Image source={ICONS.SELECTCART} resizeMode="contain" />
+        <Image
+          source={ICONS.SELECTCART}
+          resizeMode="contain"
+          style={styles.cartIcon}
+        />
         <View style={styles.badge}>
-          <Text style={styles.badgeText}>1</Text>
+          <Text style={styles.badgeText}>{count}</Text>
         </View>
       </TouchableOpacity>
-      <View style={styles.tabItemsContainer}>
+
+      <View
+        style={[styles.tabItemsContainer, { paddingBottom: insets.bottom }]}
+      >
         {state.routes.map((route, index) => {
-          const { options } = descriptors[route.key];
           const isFocused = state.index === index;
 
           const onPress = () => {
@@ -53,13 +66,6 @@ const BottomBar = ({ state, descriptors, navigation }) => {
               navigation.navigate(route.name);
             }
           };
-
-          let iconName = 'home-sharp';
-          if (route.name === 'Orders') {
-            iconName = 'receipt-sharp';
-          }
-          if (route.name === 'Chat') iconName = 'chatbubble-ellipses-sharp';
-          if (route.name === 'Profile') iconName = 'person-sharp';
 
           if (route.name === 'Cart') {
             return <View key={route.key} style={styles.emptySpace} />;
@@ -92,26 +98,36 @@ export default BottomBar;
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 20,
+    bottom: -30,
     left: 0,
     right: 0,
-    height: METRICS.s(70),
+    height: METRICS.s(120),
     backgroundColor: 'transparent',
   },
+
   tabItemsContainer: {
     flexDirection: 'row',
-    height: 70,
+    height: METRICS.s(110),
     alignItems: 'center',
+    paddingHorizontal: 14,
   },
+
   tabButton: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    height: '100%',
+    height: METRICS.s(50),
   },
+
+  tabIcon: {
+    width: METRICS.s(22),
+    height: METRICS.s(22),
+  },
+
   emptySpace: {
     flex: 1,
   },
+
   activeIndicator: {
     position: 'absolute',
     bottom: 12,
@@ -120,36 +136,41 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.ACCENT,
     borderRadius: 2,
   },
+
   centerButtonWrapper: {
     position: 'absolute',
-    top: -38,
+    top: -26,
     alignSelf: 'center',
-    zIndex: 10,
+    width: METRICS.s(64),
+    height: METRICS.s(64),
+    justifyContent: 'center',
+    alignItems: 'center',
     elevation: 8,
     shadowColor: COLORS.SHADOW,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 5,
   },
-  centerButtonGradient: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    justifyContent: 'center',
-    alignItems: 'center',
+
+  cartIcon: {
+    width: METRICS.s(64),
+    height: METRICS.s(64),
   },
+
   badge: {
     position: 'absolute',
-    top: 16,
-    right: 12,
+    top: 14,
+    right: 8,
     backgroundColor: COLORS.RED,
-    borderRadius: 11,
-    minWidth: 22,
-    height: 22,
+    borderRadius: METRICS.s(11),
+    minWidth: METRICS.s(22),
+    height: METRICS.s(22),
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 4,
+    borderWidth: 2,
+    borderColor: 'transparent',
   },
+
   badgeText: {
     color: COLORS.WHITE,
     fontSize: 10,

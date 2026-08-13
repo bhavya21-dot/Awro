@@ -7,8 +7,7 @@ import {
   Image,
 } from 'react-native';
 import React from 'react';
-import { COLORS, Typography } from '../../Config/AppStyling';
-import Icon from 'react-native-vector-icons/Ionicons';
+import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import { ICONS } from '../../Config';
 
 const Input = ({
@@ -84,30 +83,30 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSizes.fs13,
     fontFamily: Typography.fontFamily.Primary.SemiBold,
     color: COLORS.WHITE,
-    paddingVertical: 4,
+    paddingVertical: METRICS.s(2),
   },
   inputLabel: {
-    fontSize: 13,
+    fontSize: Typography.fontSizes.fs13,
     fontFamily: Typography.fontFamily.Primary.Medium,
     color: COLORS.WHITE,
-    marginBottom: 20,
-    marginTop: 8,
+    marginBottom: METRICS.s(16),
+    marginTop: METRICS.s(6),
   },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
     borderBottomWidth: 1,
     borderBottomColor: COLORS.WHITE,
-    paddingBottom: 6,
-    marginBottom: 24,
+    paddingBottom: METRICS.s(4),
+    marginBottom: METRICS.s(22),
   },
   labelRow: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   icon: {
-    height: 19,
-    width: 19,
-    marginRight: 10,
+    height: METRICS.s(18),
+    width: METRICS.s(18),
+    marginRight: METRICS.s(9),
   },
 });

@@ -4,6 +4,7 @@ import { PRODUCT_REDUCER } from './SliceKeys';
 
 export const initialState = {
   products: [],
+  cartItems: [],
 };
 
 const productSlice = createSlice({
@@ -23,6 +24,19 @@ export const {
   getCartItemsFailed,
   getCartItemsRequest,
   getCartItemsSuccess,
+  getCouponsRequest,
+  getCouponsFailed,
+  getCouponsSuccess,
+  applyCouponFailed,
+  applyCouponRequest,
+  applyCouponSuccess,
+  setCouponData,
+  getLocationFailed,
+  getLocationRequest,
+  getLocationSuccess,
+  createOrderFailed,
+  createOrderRequest,
+  createOrderSuccess,
 } = productSlice.actions;
 const productReducer = productSlice.reducer;
 export default productReducer;

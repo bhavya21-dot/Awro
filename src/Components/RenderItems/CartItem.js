@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { memo, useCallback, useEffect, useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -6,16 +6,22 @@ import {
   Image,
   TouchableOpacity,
   TextInput,
-  ScrollView,
+  FlatList,
 } from 'react-native';
-import { ICONS } from '../../Config';
+import { CONSTANTS, ICONS } from '../../Config';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
-import { Input } from '../Common';
+import { i18nKey } from '../../i18n/locales/keys';
+import { useTranslation } from 'react-i18next';
+import { CounterBtn } from '../Common';
 
-const QUANTITIES = [5, 10, 15, 20, 25, 30, 35, 40, 45];
+const QUANTITIES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 55, 60];
 
 const CartItem = ({ item, onQuantityChange }) => {
+  const { t } = useTranslation();
+  const foodItem = item?.food_item;
+  //console.log('Food Item: ', foodItem);
   const [quantity, setQuantity] = useState(Number(item?.quantity) || 1);
+  const itemPrice = Number(foodItem?.price);
 
   useEffect(() => {
     setQuantity(Number(item?.quantity) || 1);
@@ -23,13 +29,32 @@ const CartItem = ({ item, onQuantityChange }) => {
 
   const updateQuantity = value => {
     const nextQuantity = Math.max(1, Number(value) || 1);
+    const newTotal = itemPrice * nextQuantity;
 
     setQuantity(nextQuantity);
-    onQuantityChange?.(nextQuantity);
+    onQuantityChange?.(nextQuantity, newTotal);
   };
 
-  const productImage =
-    typeof item?.image === 'string' ? { uri: item.image } : item?.image;
+  const productImage = {
+    uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5s3uC1OmADS5mdpNCD_yFJKa2aK5qXr8JLA7Ya--7cIA5cu-hHOFdihk&s=10',
+  };
+
+  const renderItem = useCallback(
+    ({ item }) => (
+      <TouchableOpacity
+        key={item}
+        style={[
+          styles.quantityOption,
+          quantity === item && styles.selectedQuantityOption,
+        ]}
+        activeOpacity={0.8}
+        onPress={() => updateQuantity(item)}
+      >
+        <Text style={styles.quantityOptionText}>{item}</Text>
+      </TouchableOpacity>
+    ),
+    [quantity],
+  );
 
   return (
     <View style={styles.container}>
@@ -48,69 +73,52 @@ const CartItem = ({ item, onQuantityChange }) => {
           />
           <View style={styles.productDetails}>
             <Text style={styles.title} numberOfLines={1}>
-              {item?.title ?? 'Fruit Salad'}
+              {foodItem?.name ?? 'Fruit Salad'}
             </Text>
             <Text style={styles.subtitle}>
-              {item?.subtitle ?? 'Fruit Salad'}
+              {foodItem?.name ?? 'Fruit Salad'}
             </Text>
 
             <View style={styles.priceAndCounter}>
-              <Text style={styles.price}>$20</Text>
+              <Text style={styles.price}>${itemPrice.toFixed(2)}</Text>
 
               <View style={styles.counter}>
-                <TouchableOpacity
-                  style={styles.counterButton}
-                  activeOpacity={0.8}
-                  onPress={() => updateQuantity(quantity - 1)}
-                >
-                  <Text style={styles.counterSymbol}>-</Text>
-                </TouchableOpacity>
+                <CounterBtn onPress={() => updateQuantity(quantity - 1)} />
 
                 <TextInput
-                  value={quantity}
+                  value={String(quantity)}
                   onChangeText={updateQuantity}
                   keyboardType="number-pad"
                   style={styles.quantityInput}
                 />
-                <TouchableOpacity
-                  style={styles.counterButton}
-                  activeOpacity={0.8}
+                <CounterBtn
+                  increase={true}
                   onPress={() => updateQuantity(quantity + 1)}
-                >
-                  <Text style={styles.counterSymbol}>+</Text>
-                </TouchableOpacity>
+                />
               </View>
             </View>
           </View>
         </View>
 
-        <Text style={styles.quantityLabel}>SELECT QUANTITY</Text>
+        <Text style={styles.quantityLabel}>{t(i18nKey.TEXTS.QUANTITIES)}</Text>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.quantityOptions}
-        >
-          {QUANTITIES.map(value => (
-            <TouchableOpacity
-              key={value}
-              style={[
-                styles.quantityOption,
-                quantity === value && styles.selectedQuantityOption,
-              ]}
-              activeOpacity={0.8}
-              onPress={() => updateQuantity(value)}
-            >
-              <Text style={styles.quantityOptionText}>{value}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
+        <View style={styles.listContainer}>
+          <FlatList
+            contentContainerStyle={styles.quantityOptions}
+            data={QUANTITIES}
+            extraData={quantity}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={item => item.toString()}
+            renderItem={renderItem}
+          />
+        </View>
       </View>
     </View>
   );
 };
 
-export default CartItem;
+export default memo(CartItem);
 
 const styles = StyleSheet.create({
   container: {
@@ -130,7 +138,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: METRICS.s(15),
     paddingHorizontal: METRICS.s(18),
-    paddingBottom: METRICS.s(18),
+    //paddingBottom: METRICS.s(18),
   },
 
   productRow: {
@@ -155,6 +163,7 @@ const styles = StyleSheet.create({
     color: COLORS.WHITE,
     fontSize: Typography.fontSizes.fs15,
     fontFamily: Typography.fontFamily.Primary.SemiBold,
+    paddingRight: METRICS.s(14),
   },
 
   subtitle: {
@@ -166,7 +175,7 @@ const styles = StyleSheet.create({
 
   priceAndCounter: {
     flexDirection: 'row',
-    marginTop: METRICS.s(6),
+    marginTop: METRICS.s(12),
   },
 
   price: {
@@ -178,7 +187,6 @@ const styles = StyleSheet.create({
 
   counter: {
     flexDirection: 'row',
-    //alignItems: 'center',
     justifyContent: 'space-evenly',
   },
 
@@ -186,10 +194,16 @@ const styles = StyleSheet.create({
     width: METRICS.s(20),
     height: METRICS.s(20),
     borderRadius: METRICS.s(10),
-    backgroundColor: COLORS.ACCENT,
+    //backgroundColor: COLORS.ACCENT,
     elevation: 2,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: COLORS.SHADOW,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: METRICS.s(8),
+    shadowOpacity: 0.4,
+    borderColor: COLORS.BLACK,
+    borderWidth: StyleSheet.hairlineWidth,
   },
 
   counterSymbol: {
@@ -200,14 +214,13 @@ const styles = StyleSheet.create({
   },
 
   quantityInput: {
-    marginTop: METRICS.s(-22),
     width: METRICS.s(58),
     color: COLORS.WHITE,
-    fontSize: METRICS.ms(16),
-    fontWeight: '700',
+    fontSize: Typography.fontSizes.fs16,
+    fontFamily: Typography.fontFamily.Primary.Bold,
     textAlign: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.32)',
+    borderBottomColor: COLORS.WHITE_OPAC52,
   },
 
   quantityLabel: {
@@ -221,32 +234,32 @@ const styles = StyleSheet.create({
 
   quantityOptions: {
     flexDirection: 'row',
-    width: '100%',
     gap: METRICS.s(4),
-    paddingHorizontal: METRICS.s(24),
-    //justifyContent: 'space-between',
+    //paddingHorizontal: METRICS.s(18),
   },
 
   quantityOption: {
-    flexGrow: 1,
-    flexBasis: 0,
+    width: '35',
     height: METRICS.s(28),
-    borderRadius: METRICS.s(6),
+    borderRadius: METRICS.s(8),
     borderWidth: 1,
-    borderColor: 'rgba(220, 242, 255, 0.30)',
-    backgroundColor: 'rgba(126, 177, 197, 0.25)',
+    borderColor: COLORS.LIGHT_BLUE,
+    backgroundColor: COLORS.LIGHT_BLUE_10,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   selectedQuantityOption: {
     borderColor: COLORS.ACCENT,
-    backgroundColor: 'rgba(229, 162, 43, 0.22)',
+    backgroundColor: COLORS.ACCENT_DARK,
   },
 
   quantityOptionText: {
     color: COLORS.WHITE,
-    fontSize: METRICS.ms(13),
-    fontWeight: '700',
+    fontSize: Typography.fontSizes.fs13,
+    fontFamily: Typography.fontFamily.Primary.Bold,
+  },
+  listContainer: {
+    paddingHorizontal: METRICS.s(28),
   },
 });
