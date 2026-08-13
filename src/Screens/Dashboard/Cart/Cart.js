@@ -9,10 +9,12 @@ import {
   Image,
   ImageBackground,
   Alert,
+  Keyboard,
 } from 'react-native';
 import DatePicker from 'react-native-date-picker';
 import { COLORS, METRICS, Typography } from '../../../Config/AppStyling';
 import CartItem from '../../../Components/RenderItems/CartItem';
+import { CartHeader, CartFooter } from './Components';
 import { useDispatch, useSelector } from 'react-redux';
 import { CONSTANTS, ICONS } from '../../../Config';
 import { navigate } from '../../../Helpers/Navigation';
@@ -73,6 +75,7 @@ const Cart = () => {
         quantity: newQty,
       })),
     );
+    Keyboard.dismiss();
   };
 
   useEffect(() => {
@@ -190,160 +193,6 @@ const Cart = () => {
     [handleQuantityChange],
   );
 
-  const renderHeader = () => (
-    <View>
-      <Text style={styles.sectionLabel}>
-        {t(i18nKey.TEXTS.SELECTQUANTITYFORALL)}
-      </Text>
-      <View style={styles.quantityRow}>
-        <TextInput
-          style={styles.quantityInput}
-          placeholder={t(i18nKey.PLACEHOLDERS.ENTERQUANTITY)}
-          placeholderTextColor={COLORS.WHITE}
-          value={quantity}
-          onChangeText={setQuantity}
-          keyboardType="numeric"
-        />
-        <ImageBackground
-          source={ICONS.BUTTONBG}
-          resizeMode="cover"
-          style={styles.applyBtn}
-        >
-          <TouchableOpacity onPress={applyQuantityToAll}>
-            <Text style={styles.applyText}>{t(i18nKey.BUTTONS.APPLY)}</Text>
-          </TouchableOpacity>
-        </ImageBackground>
-      </View>
-    </View>
-  );
-
-  const renderFooter = () => (
-    <View>
-      <TouchableOpacity
-        style={styles.couponRow}
-        onPress={() => navigate(CONSTANTS.NAV.COUPON)}
-      >
-        <Text style={styles.couponText}>{t(i18nKey.TITLES.APPLYCOUPON)}</Text>
-        <Image
-          source={ICONS.RIGHTARROW}
-          resizeMode="cover"
-          style={{ marginTop: 5 }}
-        />
-      </TouchableOpacity>
-
-      {!couponData ? (
-        <View style={styles.divider} />
-      ) : (
-        <View style={styles.couponRow}>
-          <Image source={ICONS.PROMO} resizeMode="contain" />
-          <Text style={styles.couponText} numberOfLines={2}>
-            ${couponData?.discountValue} saved with '{couponData?.title}'
-          </Text>
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={styles.applyButton}
-            onPress={onCouponRemove}
-          >
-            <Text style={styles.applyText}>{t(i18nKey.BUTTONS.REMOVE)}</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
-      <Text style={styles.sectionTitle}>{t(i18nKey.TITLES.DATE)}</Text>
-      <View style={styles.dateTimeRow}>
-        <View style={styles.dateCol}>
-          <Text style={styles.fieldLabel}>{t(i18nKey.TITLES.DATE)}</Text>
-          <TouchableOpacity
-            style={styles.fieldValue}
-            onPress={() => setOpenDatePicker(true)}
-          >
-            <Text
-              style={[styles.fieldValueText, !dateString && styles.placeholder]}
-            >
-              {dateString || t(i18nKey.PLACEHOLDERS.DELIVERYDATE)}
-            </Text>
-          </TouchableOpacity>
-          <View style={styles.fieldUnderline} />
-        </View>
-
-        <View style={styles.timeCol}>
-          <Text style={styles.fieldLabel}>{t(i18nKey.TITLES.TIME)}</Text>
-          <TouchableOpacity
-            style={styles.fieldValue}
-            onPress={() => setOpenTimePicker(true)}
-          >
-            <Text
-              style={[styles.fieldValueText, !timeString && styles.placeholder]}
-            >
-              {timeString || t(i18nKey.PLACEHOLDERS.DELIVERYTIME)}
-            </Text>
-          </TouchableOpacity>
-          <View style={styles.fieldUnderline} />
-        </View>
-      </View>
-
-      <Text style={styles.fieldLabel}>{t(i18nKey.TITLES.LOCATION)}</Text>
-      <TouchableOpacity style={styles.locationRow} onPress={onLocationPress}>
-        <Text
-          style={[
-            styles.fieldValueText,
-            !selectedLocation && styles.placeholder,
-          ]}
-        >
-          {locationString}
-        </Text>
-        <Image source={ICONS.DROPDOWN} resizeMode="contain" />
-      </TouchableOpacity>
-      <View style={styles.fieldUnderline} />
-
-      <Text style={styles.fieldLabel}>{t(i18nKey.TITLES.NOTE)}</Text>
-      <TextInput
-        style={styles.fieldValueText}
-        placeholder={t(i18nKey.PLACEHOLDERS.NOTES)}
-        placeholderTextColor={COLORS.WHITE}
-        value={note}
-        onChangeText={setNote}
-        multiline
-      />
-      <View style={styles.fieldUnderline} />
-
-      <Text style={styles.sectionTitle}>{t(i18nKey.TITLES.SUMMARY)}</Text>
-      <View style={styles.summaryRow}>
-        <Text style={styles.sectionTitle}>{t(i18nKey.TITLES.PRICE)}</Text>
-        <Text style={styles.sectionTitle}>${total.toFixed(2)}</Text>
-      </View>
-
-      <View style={styles.summaryRow}>
-        <Text style={styles.sectionTitle}>
-          {t(i18nKey.TITLES.DELIVERYCHARGE)}
-        </Text>
-        <Text style={styles.sectionTitle}>
-          {deliveryCharge == 0
-            ? t(i18nKey.TEXTS.FREE)
-            : `$${deliveryCharge.toFixed(2)}`}
-        </Text>
-      </View>
-
-      {couponData && (
-        <View style={styles.summaryRow}>
-          <Text style={styles.sectionTitle}>{t(i18nKey.TITLES.DISCOUNT)}</Text>
-          <Text style={[styles.sectionTitle, { color: COLORS.GREEN }]}>
-            - ${appliedDiscount.toFixed(2)}
-          </Text>
-        </View>
-      )}
-
-      <View style={[styles.summaryRow, styles.totalRow]}>
-        <Text style={[styles.sectionTitle, styles.total]}>
-          {t(i18nKey.TITLES.TOTAL)}
-        </Text>
-        <Text style={[styles.sectionTitle, styles.total]}>
-          ${finalTotal.toFixed(2)}
-        </Text>
-      </View>
-    </View>
-  );
-
   return (
     <View style={styles.container}>
       <FlatList
@@ -351,11 +200,36 @@ const Cart = () => {
         keyExtractor={item => item?.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
-        keyboardShouldPersistTaps="always"
+        keyboardShouldPersistTaps="handled"
         style={styles.container}
-        ListHeaderComponent={renderHeader}
+        ListHeaderComponent={
+          <CartHeader
+            quantity={quantity}
+            setQuantity={setQuantity}
+            onApply={applyQuantityToAll}
+            t={t}
+          />
+        }
         renderItem={renderCartItem}
-        ListFooterComponent={renderFooter}
+        ListFooterComponent={
+          <CartFooter
+            t={t}
+            timeString={timeString}
+            dateString={dateString}
+            onCouponRemove={onCouponRemove}
+            setNote={setNote}
+            setOpenDatePicker={setOpenDatePicker}
+            setOpenTimePicker={setOpenTimePicker}
+            onLocationPress={onLocationPress}
+            selectedLocation={selectedLocation}
+            locationString={locationString}
+            note={note}
+            total={total}
+            deliveryCharge={deliveryCharge}
+            appliedDiscount={appliedDiscount}
+            finalTotal={finalTotal}
+          />
+        }
       />
 
       <LoaderModal visible={visible} />
