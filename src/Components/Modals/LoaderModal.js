@@ -7,15 +7,20 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
+import { i18nKey } from '../../i18n/locales/keys';
 
-const LoaderModal = ({ visible, message = 'Loading...' }) => {
+const LoaderModal = ({ visible, message }) => {
+  const { t } = useTranslation();
   return (
     <Modal visible={visible} transparent={true} animationType="fade">
       <TouchableOpacity style={styles.overlay} activeOpacity={1}>
         <View style={styles.container}>
           <ActivityIndicator size="large" color={COLORS.WHITE} />
-          <Text style={styles.message}>{message}</Text>
+          <Text style={styles.message}>
+            {message ?? t(i18nKey.MSG.LOADING)}
+          </Text>
         </View>
       </TouchableOpacity>
     </Modal>
@@ -34,7 +39,6 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: COLORS.ACCENT,
     padding: METRICS.s(12),
-    //flexDirection: 'row',
     width: '26%',
     height: '11%',
     justifyContent: 'center',

@@ -24,6 +24,7 @@ export const {
   getCartItemsFailed,
   getCartItemsRequest,
   getCartItemsSuccess,
+  updateCartItemQuantity,
   getCouponsRequest,
   getCouponsFailed,
   getCouponsSuccess,
@@ -37,6 +38,7 @@ export const {
   createOrderFailed,
   createOrderRequest,
   createOrderSuccess,
+  resetCreateOrder,
 } = productSlice.actions;
 const productReducer = productSlice.reducer;
 export default productReducer;

@@ -8,20 +8,19 @@ import {
   ScrollView,
   Keyboard,
   Image,
+  Alert,
 } from 'react-native';
 import { Input, Button, Footer } from '../../Components/Common';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import LoaderModal from '../../Components/Modals/LoaderModal';
-import { navigate } from '../../Helpers/Navigation';
-import { CONSTANTS } from '../../Config/Constants';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   loginrequest,
   refreshTokenRequest,
   setToken,
 } from '../../Redux/Slices/AuthSlice';
-import { ICONS } from '../../Config';
+import { CONSTANTS, ICONS } from '../../Config';
 import { reduxStorage } from '../../Redux/Storage/index';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../i18n/locales/keys';
@@ -66,14 +65,19 @@ const LoginScreen = () => {
 
     if (!response) return;
     console.log('Login Response: ', response);
-    if (response?.message.includes('success')) {
+
+    if (status === CONSTANTS.RESPONSE.NULL) {
+      setVisible(true);
+    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
       dispatch(setToken(response?.userToken));
       if (rememberMe) {
         reduxStorage.setItem('user-token', response?.userToken);
         console.log('Token saved in the device storage');
       }
-      //navigate(CONSTANTS.NAV.MAIN);
+    } else if (status === CONSTANTS.RESPONSE.FAILED) {
+      Alert.alert(t(i18nKey.ALERTS.LOGIN), t(i18nKey.ALERTS.LOGINTEXT));
     }
+
     setVisible(false);
   }, [loginRes]);
 

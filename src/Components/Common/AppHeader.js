@@ -22,7 +22,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'transparent',
     height: METRICS.s(46),
-    //marginBottom: 50,
   },
   right: {
     position: 'absolute',

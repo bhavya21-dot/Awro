@@ -4,39 +4,42 @@ import { CouponCard } from '../../../Components/RenderItems';
 import { METRICS } from '../../../Config/AppStyling';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  applyCouponRequest,
   getCouponsRequest,
   setCouponData,
 } from '../../../Redux/Slices/ProductSlice';
 import { goBack } from '../../../Helpers/Navigation';
 import { LoaderModal } from '../../../Components/Modals';
+import { CONSTANTS } from '../../../Config';
 
 const Coupon = () => {
   const dispatch = useDispatch();
-  const { cartId, applyCoupRes } = useSelector(state => state.product);
-  const { couponRes } = useSelector(state => state.product);
+  const { cartId, applyCoupRes, couponRes, couponData } = useSelector(
+    state => state.product,
+  );
   const [couponsData, setCouponsData] = useState([]);
   const [visible, setVisible] = useState(false);
   const [applied, setApplied] = useState(false);
 
   useEffect(() => {
-    setVisible(true);
     dispatch(getCouponsRequest());
   }, [dispatch]);
 
   useEffect(() => {
     if (!couponRes) return;
 
-    const { response } = couponRes;
+    const { status, response } = couponRes;
 
-    if (response?.data) {
+    if (status === CONSTANTS.RESPONSE.NULL) {
+      setVisible(true);
+    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
       console.log('Coupons: ', response?.data);
       setCouponsData(response?.data);
       console.log('Fetched the data successfully');
       setVisible(false);
-    } else {
+    } else if (status === CONSTANTS.RESPONSE.FAILED) {
       console.log('Unable to fetch the coupons: ', response);
     }
+    setVisible(false);
   }, [couponRes]);
 
   const onApply = coupon => {
@@ -69,7 +72,7 @@ const Coupon = () => {
             <CouponCard
               item={item}
               onPress={() => onApply(item)}
-              applied={Number(item?.discountValue) === 100.0}
+              applied={couponData?.id === item.id}
             />
           )}
           contentContainerStyle={styles.list}

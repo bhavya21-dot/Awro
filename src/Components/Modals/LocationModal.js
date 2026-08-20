@@ -9,9 +9,12 @@ import {
 } from 'react-native';
 import React from 'react';
 import { SearchBar } from '../Common';
+import { useTranslation } from 'react-i18next';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
+import { CONSTANTS } from '../../Config';
 
 const LocationModal = ({ visible, data, onClose, onPress }) => {
+  const { t } = useTranslation();
   //console.log('Data: ', data);
 
   return (
@@ -50,7 +53,7 @@ const LocationModal = ({ visible, data, onClose, onPress }) => {
                     >
                       <Text style={styles.locationText}>
                         {addressString ||
-                          'Delivery 34345 avc Los Gatos, India, 1234'}
+                          CONSTANTS.PLACEHOLDERS.DELIVERYADDRESS}
                       </Text>
                     </TouchableOpacity>
                   );

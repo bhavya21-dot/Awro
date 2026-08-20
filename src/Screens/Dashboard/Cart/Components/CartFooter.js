@@ -40,7 +40,7 @@ const CartFooter = ({
         <Image
           source={ICONS.RIGHTARROW}
           resizeMode="cover"
-          style={{ marginTop: 5 }}
+          style={styles.top}
         />
       </TouchableOpacity>
 
@@ -50,7 +50,10 @@ const CartFooter = ({
         <View style={styles.couponRow}>
           <Image source={ICONS.PROMO} resizeMode="contain" />
           <Text style={styles.couponText} numberOfLines={2}>
-            ${couponData?.discountValue} saved with '{couponData?.title}'
+            {t(i18nKey.TEXTS.SAVED, {
+              price: couponData?.discountValue,
+              title: couponData?.title,
+            })}
           </Text>
           <TouchableOpacity
             activeOpacity={0.8}
@@ -116,7 +119,7 @@ const CartFooter = ({
         placeholderTextColor={COLORS.WHITE}
         value={note}
         onChangeText={setNote}
-        multiline
+        returnKeyType="done"
       />
       <View style={styles.fieldUnderline} />
 
@@ -140,7 +143,7 @@ const CartFooter = ({
       {couponData && (
         <View style={styles.summaryRow}>
           <Text style={styles.sectionTitle}>{t(i18nKey.TITLES.DISCOUNT)}</Text>
-          <Text style={[styles.sectionTitle, { color: COLORS.GREEN }]}>
+          <Text style={[styles.sectionTitle, styles.green]}>
             - ${appliedDiscount.toFixed(2)}
           </Text>
         </View>
@@ -252,5 +255,19 @@ const styles = StyleSheet.create({
     color: COLORS.WHITE,
     fontSize: Typography.fontSizes.fs12,
     fontFamily: Typography.fontFamily.Primary.SemiBold,
+  },
+  top: {
+    marginTop: METRICS.s(5),
+  },
+  noteInput: {
+    color: COLORS.WHITE,
+    fontSize: Typography.fontSizes.fs13,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
+    minHeight: METRICS.s(90),
+    paddingVertical: METRICS.s(10),
+    textAlignVertical: 'top',
+  },
+  green: {
+    color: COLORS.GREEN,
   },
 });

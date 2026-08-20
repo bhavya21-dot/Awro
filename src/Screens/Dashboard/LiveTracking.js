@@ -109,13 +109,18 @@ const LiveTracking = () => {
         </Text>
       </View>
 
-      <ScrollView style={styles.coordsContainer} nestedScrollEnabled={true}>
-        {item.coordinates.map((coord, index) => (
-          <Text key={index} style={styles.coordText}>
+      <FlatList
+        data={item.coordinates}
+        keyExtractor={(notUsed, index) => `${item.routeId}-coord-${index}`}
+        renderItem={({ item: coord, index }) => (
+          <Text style={styles.coordText}>
             P{index + 1}: {coord.lat.toFixed(6)}, {coord.long.toFixed(6)}
           </Text>
-        ))}
-      </ScrollView>
+        )}
+        style={styles.coordsContainer}
+        nestedScrollEnabled
+        showsVerticalScrollIndicator={false}
+      />
     </View>
   );
 

@@ -42,6 +42,7 @@ const addToCartSaga = function* addToCartWorkerSaga({ payload }) {
     const response = yield call(apiService.addToCart, payload);
     if (response) {
       yield put(addToCartSuccess(response));
+      yield put(getCartItemsRequest());
     } else {
       yield put(addToCartFailed(response));
     }

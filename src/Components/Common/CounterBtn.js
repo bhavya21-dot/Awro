@@ -5,7 +5,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import React from 'react';
-import { ICONS } from '../../Config';
+import { CONSTANTS, ICONS } from '../../Config';
 import { METRICS, COLORS, Typography } from '../../Config/AppStyling';
 
 const CounterBtn = ({ onPress, increase }) => {
@@ -16,7 +16,9 @@ const CounterBtn = ({ onPress, increase }) => {
         activeOpacity={0.8}
         onPress={onPress}
       >
-        <Text style={styles.counterSymbol}>{increase ? '+' : '-'}</Text>
+        <Text style={styles.counterSymbol}>
+          {increase ? CONSTANTS.COUNTER.PLUS : CONSTANTS.COUNTER.MINUS}
+        </Text>
       </TouchableOpacity>
     </ImageBackground>
   );
@@ -29,7 +31,6 @@ const styles = StyleSheet.create({
     width: METRICS.s(20),
     height: METRICS.s(20),
     borderRadius: METRICS.s(10),
-    //backgroundColor: COLORS.ACCENT,
     elevation: 2,
     alignItems: 'center',
     justifyContent: 'center',

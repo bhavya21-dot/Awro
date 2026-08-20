@@ -52,6 +52,7 @@ export const CONSTANTS = {
     PRIVACYPOLICY: 'Privacy Policy',
     TERMSOFUSE: 'Terms of Use',
     ENTERCRED: 'Enter credentials to continue',
+    DIVIDER: '|',
   },
   PLACEHOLDERS: {
     ENTERQUANTITY: 'Enter quantity...',
@@ -59,8 +60,18 @@ export const CONSTANTS = {
     NOTES: 'Enter your notes',
     DELIVERYTIME: 'Select a delivery time',
     DELIVERYDATE: 'Select date',
+    DELIVERYADDRESS: 'Delivery 34345 avc Los Gatos, India, 1234',
   },
   MSG: {
     LOGOUT: 'Are you sure you want to logout?',
+  },
+  RESPONSE: {
+    SUCCESS: 'SUCCESS',
+    FAILED: 'FAILED',
+    NULL: 'NULL',
+  },
+  COUNTER: {
+    PLUS: '+',
+    MINUS: '-',
   },
 };

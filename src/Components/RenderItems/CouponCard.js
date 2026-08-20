@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import React from 'react';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
-import { CONSTANTS } from '../../Config';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../i18n/locales/keys';
 
@@ -31,13 +30,13 @@ const CouponCard = ({ item, onPress, applied = false }) => {
         </View>
 
         <Text style={styles.savingsText} numberOfLines={1}>
-          Save ${item?.discountValue} with this coupon
+          {t(i18nKey.TEXTS.SAVINGS, { value: item?.discountValue })}
         </Text>
 
         <View style={styles.divider} />
 
         <Text style={styles.description} numberOfLines={2}>
-          {item?.description || 'Description Not Available'}
+          {item?.description || t(i18nKey.PLACEHOLDERS.NODESCRIPTION)}
         </Text>
       </View>
     </View>
@@ -96,7 +95,7 @@ const styles = StyleSheet.create({
     fontFamily: Typography.fontFamily.Primary.SemiBold,
   },
   applyTextDisabled: {
-    color: COLORS.GRAY_350,
+    color: COLORS.GREEN,
   },
 
   savingsText: {

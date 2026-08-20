@@ -1,18 +1,8 @@
 import React, { memo } from 'react';
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
-import { CONSTANTS } from '../../Config/Constants';
 
-const SectionsTabs = ({
-  option1,
-  option2,
-  activeTab,
-  setActiveTab,
-  filterCount = 0,
-  sortCount = 0,
-  icon = true,
-}) => {
+const SectionsTabs = ({ option1, option2, activeTab, setActiveTab }) => {
   return (
     <View style={styles.tabsContainer}>
       <TouchableOpacity
@@ -58,17 +48,6 @@ const SectionsTabs = ({
           >
             {option2}
           </Text>
-
-          {sortCount > 0 && (
-            <LinearGradient
-              colors={[COLORS.GRADIENT_1, COLORS.GRADIENT_2, COLORS.GRADIENT_3]}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={styles.badgeGradient}
-            >
-              <Text style={styles.badgeText}>{sortCount}</Text>
-            </LinearGradient>
-          )}
         </View>
       </TouchableOpacity>
     </View>
@@ -151,8 +130,8 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: COLORS.WHITE,
-    fontSize: METRICS.ms(11),
-    fontWeight: '700',
+    fontSize: Typography.fontSizes.fs12,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
     lineHeight: METRICS.s(14),
     textAlign: 'center',
   },

@@ -8,27 +8,39 @@ import {
   TextInput,
   FlatList,
 } from 'react-native';
-import { CONSTANTS, ICONS } from '../../Config';
+import { ICONS } from '../../Config';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import { i18nKey } from '../../i18n/locales/keys';
 import { useTranslation } from 'react-i18next';
 import { CounterBtn } from '../Common';
 
 const QUANTITIES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 55, 60];
+const MAX = 999;
+const MIN = 1;
 
 const CartItem = ({ item, onQuantityChange }) => {
   const { t } = useTranslation();
   const foodItem = item?.food_item;
   //console.log('Food Item: ', foodItem);
-  const [quantity, setQuantity] = useState(Number(item?.quantity) || 1);
-  const itemPrice = Number(foodItem?.price);
+  const [quantity, setQuantity] = useState(Number(item?.itemCount) || 1);
+  const itemPrice = Number(foodItem?.price) || 0;
 
   useEffect(() => {
-    setQuantity(Number(item?.quantity) || 1);
-  }, [item?.quantity]);
+    setQuantity(Number(item?.quantity ?? item?.itemCount) || 1);
+  }, [item?.quantity, item?.itemCount]);
 
   const updateQuantity = value => {
-    const nextQuantity = Math.max(1, Number(value) || 1);
+    const parsedQuantity = Number(value);
+
+    if (!Number.isFinite(parsedQuantity)) {
+      return;
+    }
+
+    const nextQuantity = Math.min(
+      MAX,
+      Math.max(MIN, Math.floor(parsedQuantity)),
+    );
+
     const newTotal = itemPrice * nextQuantity;
 
     setQuantity(nextQuantity);
@@ -73,10 +85,10 @@ const CartItem = ({ item, onQuantityChange }) => {
           />
           <View style={styles.productDetails}>
             <Text style={styles.title} numberOfLines={1}>
-              {foodItem?.name ?? 'Fruit Salad'}
+              {foodItem?.name ?? t(i18nKey.PLACEHOLDERS.FOOD)}
             </Text>
             <Text style={styles.subtitle}>
-              {foodItem?.name ?? 'Fruit Salad'}
+              {foodItem?.name ?? t(i18nKey.PLACEHOLDERS.FOOD)}
             </Text>
 
             <View style={styles.priceAndCounter}>

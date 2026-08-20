@@ -27,6 +27,8 @@ const Input = ({
   returnKeyType,
   iconName,
   showError,
+  errorStyle,
+  errorMsg,
   inputStyle,
   isPassword,
   passwordVisible,
@@ -35,9 +37,11 @@ const Input = ({
 }) => {
   return (
     <View style={styles.inputContainer}>
-      <View style={styles.labelRow}>
-        <Text style={styles.inputLabel}>{label}</Text>
-      </View>
+      {label && (
+        <View style={styles.labelRow}>
+          <Text style={styles.inputLabel}>{label}</Text>
+        </View>
+      )}
       <View style={[styles.inputRow, showError && styles.errorInput]}>
         {iconName && (
           <Image source={iconName} resizeMode="contain" style={styles.icon} />
@@ -69,6 +73,9 @@ const Input = ({
               resizeMode="contain"
             />
           </TouchableOpacity>
+        )}
+        {showError && (
+          <Text style={[styles.errorText, errorStyle]}>{errorMsg}</Text>
         )}
       </View>
     </View>
@@ -108,5 +115,11 @@ const styles = StyleSheet.create({
     height: METRICS.s(18),
     width: METRICS.s(18),
     marginRight: METRICS.s(9),
+  },
+  errorText: {
+    color: COLORS.RED,
+    fontSize: 12,
+    marginTop: METRICS.s(-18),
+    marginBottom: METRICS.s(15),
   },
 });

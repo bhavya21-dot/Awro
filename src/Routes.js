@@ -8,7 +8,7 @@ import {
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
-import { Login, ForgetPassword } from './Screens/Auth';
+import { Login } from './Screens/Auth';
 import { CONSTANTS } from './Config/Constants';
 import { BottomBar, BackBtn } from './Components/Common';
 import { Cart, Coupon } from './Screens/Dashboard/Cart';
@@ -31,7 +31,6 @@ const Root = createNativeStackNavigator();
 const AuthStack = () => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
     <Stack.Screen name={CONSTANTS.NAV.LOGIN} component={Login} />
-    <Stack.Screen name={CONSTANTS.NAV.FORGOTPASS} component={ForgetPassword} />
   </Stack.Navigator>
 );
 

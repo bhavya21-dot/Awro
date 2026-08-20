@@ -6,12 +6,14 @@ import Item from '../../../Components/RenderItems/Item';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   addToCartRequest,
+  getCartItemsRequest,
   getProductRequest,
-  resetCart,
 } from '../../../Redux/Slices/ProductSlice';
 import { COLORS, METRICS, Typography } from '../../../Config/AppStyling';
 import { i18nKey } from '../../../i18n/locales/keys';
 import { useTranslation } from 'react-i18next';
+import { CONSTANTS } from '../../../Config';
+import { LoaderModal } from '../../../Components/Modals';
 
 const Home = () => {
   const { t } = useTranslation();
@@ -19,11 +21,13 @@ const Home = () => {
   const dispatch = useDispatch();
   const { getProductRes, cartRes } = useSelector(state => state.product);
   const [productsArray, setProductsArray] = useState([]);
+  const [visible, setVisible] = useState(false);
   //console.log(productsArray);
-  const [activeTab, setActiveTab] = useState('Current');
+  const [activeTab, setActiveTab] = useState(t(i18nKey.TABS.CURRENT));
 
   useEffect(() => {
     dispatch(getProductRequest());
+    dispatch(getCartItemsRequest());
   }, [dispatch]);
 
   useEffect(() => {
@@ -32,9 +36,14 @@ const Home = () => {
     const { status, response } = getProductRes;
     //console.log('Response on Home: ', response);
 
-    if (response?.data) {
+    if (status === CONSTANTS.RESPONSE.NULL) {
+      setVisible(true);
+    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
       setProductsArray(response?.data);
+    } else if (status === CONSTANTS.RESPONSE.FAILED) {
+      console.log('Failed to get home products: ', response);
     }
+    setVisible(false);
   }, [getProductRes]);
 
   const addToCart = item => {
@@ -58,12 +67,22 @@ const Home = () => {
     if (!cartRes) return;
 
     const { status, response } = cartRes;
-    //console.log('Cart Response: ', response);
+    console.log('Cart Response: ', response);
 
-    if (response?.data) {
-      Alert.alert('Success', 'Item added to cart');
+    if (status === CONSTANTS.RESPONSE.SUCCESS) {
+      Alert.alert(
+        t(i18nKey.ALERTS.ADDEDTOCART),
+        t(i18nKey.ALERTS.ADDEDTOCARTMSG),
+      );
+      return;
+    } else if (status === CONSTANTS.RESPONSE.FAILED) {
+      Alert.alert(
+        t(i18nKey.ALERTS.FAILADDTOCART),
+        t(i18nKey.ALERTS.FAILADDTOCARTMSG),
+      );
+      return;
     }
-    dispatch(resetCart());
+    //dispatch(resetCart());
   }, [cartRes, dispatch]);
 
   const renderItem = ({ item }) => {
@@ -73,7 +92,7 @@ const Home = () => {
     <SafeAreaView style={styles.safe}>
       <AppHeader />
 
-      <View style={{ paddingHorizontal: METRICS.s(8) }}>
+      <View style={styles.horizontalSpace}>
         <SectionTabs
           option1={t(i18nKey.TABS.CURRENT)}
           option2={t(i18nKey.TABS.MARKETPLACE)}
@@ -93,6 +112,8 @@ const Home = () => {
         renderItem={renderItem}
         keyExtractor={item => item.id}
       />
+
+      <LoaderModal visible={visible} />
     </SafeAreaView>
   );
 };
@@ -116,5 +137,8 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSizes.fs16,
     fontFamily: Typography.fontFamily.Primary.Bold,
     paddingHorizontal: METRICS.s(12),
+  },
+  horizontalSpace: {
+    paddingHorizontal: METRICS.s(8),
   },
 });

@@ -1,71 +1,137 @@
+import { CONSTANTS } from '../../Config';
+
 const productReducer = {
   // --------------- Get Home Products ---------------
 
   getProductRequest: state => {
-    state.getProductRes = { status: 'NULL', response: null };
+    state.getProductRes = { status: CONSTANTS.RESPONSE.NULL, response: null };
   },
   getProductSuccess: (state, action) => {
-    state.getProductRes = { status: 'SUCCESS', response: action.payload };
+    state.getProductRes = {
+      status: CONSTANTS.RESPONSE.SUCCESS,
+      response: action.payload,
+    };
     state.products = action?.payload?.data;
   },
   getProductFailed: (state, action) => {
-    state.getProductRes = { status: 'FAILED', response: action.payload };
+    state.getProductRes = {
+      status: CONSTANTS.RESPONSE.FAILED,
+      response: action.payload,
+    };
   },
 
   // --------------- Add To Cart ---------------
 
   addToCartRequest: state => {
-    state.cartRes = { status: 'NULL', response: null };
+    state.cartRes = { status: CONSTANTS.RESPONSE.NULL, response: null };
   },
   addToCartSuccess: (state, action) => {
-    state.cartRes = { status: 'SUCCESS', response: action.payload };
-    state.cartItems = [
-      ...(state.cartItems || []),
-      ...(action.payload?.data ? [action.payload.data] : []),
-    ];
+    state.cartRes = {
+      status: CONSTANTS.RESPONSE.SUCCESS,
+      response: action.payload,
+    };
+
+    const newItem = action.payload?.data;
+    if (!newItem) return;
+
+    const existingItem = state.cartItems.find(
+      item => item.foodId === newItem.foodId,
+    );
+
+    if (existingItem) {
+      const newQuantity =
+        Number(existingItem.itemCount || existingItem.quantity || 0) +
+        Number(newItem.itemCount || 1);
+
+      existingItem.itemCount = newQuantity;
+      existingItem.quantity = newQuantity;
+    } else {
+      const quantity = Number(newItem.itemCount) || 1;
+
+      state.cartItems.push({
+        ...newItem,
+        itemCount: quantity,
+        quantity,
+      });
+    }
   },
   addToCartFailed: (state, action) => {
-    state.cartRes = { status: 'FAILED', response: action.payload };
+    state.cartRes = {
+      status: CONSTANTS.RESPONSE.FAILED,
+      response: action.payload,
+    };
   },
   resetCart: state => {
     state.cartRes = null;
+    state.cartItems = [];
+    state.createOrderRes = null;
   },
 
   // --------------- Get Cart Items ---------------
 
   getCartItemsRequest: state => {
-    state.getCartRes = { status: 'NULL', response: null };
+    state.getCartRes = { status: CONSTANTS.RESPONSE.NULL, response: null };
   },
   getCartItemsSuccess: (state, action) => {
-    state.getCartRes = { status: 'SUCCESS', response: action.payload };
-    state.cartId = action.payload.data?.cart_items[0]?.cartId;
+    const cartItems = action.payload?.data?.cart_items || [];
+
+    state.getCartRes = {
+      status: CONSTANTS.RESPONSE.SUCCESS,
+      response: action.payload,
+    };
+    state.cartItems = cartItems;
+    state.cartId = cartItems[0]?.cartId || action.payload?.data?.id;
+  },
+  updateCartItemQuantity: (state, action) => {
+    const { foodId, quantity } = action.payload;
+    const item = state.cartItems.find(cartItem => cartItem.foodId === foodId);
+
+    if (item) {
+      item.quantity = quantity;
+      item.itemCount = quantity;
+    }
   },
   getCartItemsFailed: (state, action) => {
-    state.getCartRes = { status: 'FAILED', response: action.payload };
+    state.getCartRes = {
+      status: CONSTANTS.RESPONSE.FAILED,
+      response: action.payload,
+    };
   },
 
   // --------------- Get Coupons ---------------
 
   getCouponsRequest: state => {
-    state.couponRes = { status: 'NULL', response: null };
+    state.couponRes = { status: CONSTANTS.RESPONSE.NULL, response: null };
   },
   getCouponsSuccess: (state, action) => {
-    state.couponRes = { status: 'SUCCESS', response: action.payload };
+    state.couponRes = {
+      status: CONSTANTS.RESPONSE.SUCCESS,
+      response: action.payload,
+    };
   },
   getCouponsFailed: (state, action) => {
-    state.couponRes = { status: 'FAILED', response: action.payload };
+    state.couponRes = {
+      status: CONSTANTS.RESPONSE.FAILED,
+      response: action.payload,
+    };
   },
 
   // --------------- Apply Coupon ---------------
 
   applyCouponRequest: state => {
-    state.applyCoupRes = { status: 'NULL', response: null };
+    state.applyCoupRes = { status: CONSTANTS.RESPONSE.NULL, response: null };
   },
   applyCouponSuccess: (state, action) => {
-    state.applyCoupRes = { status: 'SUCCESS', response: action.payload };
+    state.applyCoupRes = {
+      status: CONSTANTS.RESPONSE.SUCCESS,
+      response: action.payload,
+    };
   },
   applyCouponFailed: (state, action) => {
-    state.applyCoupRes = { status: 'FAILED', response: action.payload };
+    state.applyCoupRes = {
+      status: CONSTANTS.RESPONSE.FAILED,
+      response: action.payload,
+    };
   },
   setCouponData: (state, action) => {
     state.couponData = action.payload;
@@ -74,25 +140,37 @@ const productReducer = {
   // --------------- Get Location ---------------
 
   getLocationRequest: state => {
-    state.locationRes = { status: 'NULL', response: null };
+    state.locationRes = { status: CONSTANTS.RESPONSE.NULL, response: null };
   },
   getLocationSuccess: (state, action) => {
-    state.locationRes = { status: 'SUCCESS', response: action.payload };
+    state.locationRes = {
+      status: CONSTANTS.RESPONSE.SUCCESS,
+      response: action.payload,
+    };
   },
   getLocationFailed: (state, action) => {
-    state.locationRes = { status: 'FAILED', response: action.payload };
+    state.locationRes = {
+      status: CONSTANTS.RESPONSE.FAILED,
+      response: action.payload,
+    };
   },
 
   // ------------ Create Order ---------------
 
   createOrderRequest: state => {
-    state.createOrderRes = { status: 'NULL', response: null };
+    state.createOrderRes = { status: CONSTANTS.RESPONSE.NULL, response: null };
   },
   createOrderSuccess: (state, action) => {
-    state.createOrderRes = { status: 'SUCCESS', response: action.payload };
+    state.createOrderRes = {
+      status: CONSTANTS.RESPONSE.SUCCESS,
+      response: action.payload,
+    };
   },
   createOrderFailed: (state, action) => {
-    state.createOrderRes = { status: 'FAILED', response: action.payload };
+    state.createOrderRes = {
+      status: CONSTANTS.RESPONSE.FAILED,
+      response: action.payload,
+    };
   },
 };
 

@@ -28,54 +28,57 @@ const Profile = () => {
   const onClose = () => {
     setLogoutVisible(false);
   };
+
   const onLogout = () => {
     setVisible(true);
     const payload = {};
     dispatch(logoutRequest(payload));
     console.log('Dispatched logout');
   };
+
   useEffect(() => {
     if (!logoutRes) return;
 
-    const { response } = logoutRes;
-    console.log('Get the response: ', response);
+    const { status, response } = logoutRes;
+    console.log('Got the response: ', response);
     if (!response) return;
 
-    if (response?.status === 200) {
+    if (status === CONSTANTS.RESPONSE.NULL) {
+      setVisible(true);
+    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
       reduxStorage.removeItem('user-token');
-
       GLOBAL.userToken = null;
-
       setLogoutVisible(false);
-
       dispatch(logout());
-      Alert.alert('Logged Out successfully');
       console.log('Success logout', response);
-    } else if (response?.status !== 200) {
+    } else if (status === CONSTANTS.RESPONSE.FAILED) {
       Alert.alert('Failed to logout');
       console.log('Failed logout', response);
+      return;
     }
     setVisible(false);
   }, [logoutRes, dispatch]);
+
   const handleLogout = () => {
     setLogoutVisible(true);
   };
+
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <View style={styles.container}>
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={handleLogout}
-          style={styles.logoutBtn}
-        >
+    <SafeAreaView style={styles.safeArea}>
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={handleLogout}
+        style={styles.logoutBtn}
+      >
+        <View style={styles.container}>
           <Image
             source={ICONS.LOGOUT}
             resizeMode="cover"
             style={styles.image}
           />
           <Text style={styles.title}>{t(i18nKey.BUTTONS.LOGOUT)}</Text>
-        </TouchableOpacity>
-      </View>
+        </View>
+      </TouchableOpacity>
       <LogoutModal
         visible={logoutVisible}
         onClose={onClose}
@@ -90,6 +93,7 @@ export default Profile;
 
 const styles = StyleSheet.create({
   container: {
+    width: '100%',
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: COLORS.GRAY_350,
     paddingHorizontal: METRICS.s(12),
@@ -100,7 +104,6 @@ const styles = StyleSheet.create({
     color: COLORS.WHITE,
     fontSize: Typography.fontSizes.fs14,
     fontFamily: Typography.fontFamily.Primary.Regular,
-    //alignSelf: 'center',
   },
   image: {
     width: METRICS.s(20),
@@ -110,5 +113,8 @@ const styles = StyleSheet.create({
   logoutBtn: {
     alignItems: 'center',
     flexDirection: 'row',
+  },
+  safeArea: {
+    flex: 1,
   },
 });

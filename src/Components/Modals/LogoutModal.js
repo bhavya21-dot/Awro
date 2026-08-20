@@ -52,7 +52,7 @@ const LogoutModal = ({ visible, onClose, onPress }) => {
                 <Text style={styles.btnText}>{t(i18nKey.BUTTONS.CANCEL)}</Text>
               </TouchableOpacity>
 
-              <Text style={styles.dividerText}>|</Text>
+              <Text style={styles.dividerText}>{CONSTANTS.TEXTS.DIVIDER}</Text>
 
               <TouchableOpacity
                 style={styles.btn}

@@ -1,6 +1,6 @@
 import { StyleSheet, View, TextInput, Image } from 'react-native';
 import React from 'react';
-import { CONSTANTS, ICONS } from '../../Config';
+import { ICONS } from '../../Config';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import { i18nKey } from '../../i18n/locales/keys';
 import { useTranslation } from 'react-i18next';
@@ -28,7 +28,6 @@ export default SearchBar;
 const styles = StyleSheet.create({
   searchRow: {
     flexDirection: 'row',
-    //marginBottom: METRICS.s(20),
     alignItems: 'center',
   },
   searchBar: {

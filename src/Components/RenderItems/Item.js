@@ -3,10 +3,6 @@ import React from 'react';
 import { ICONS } from '../../Config';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 
-const PADDING = METRICS.s(10);
-const GAP = METRICS.s(1);
-const CARD_WIDTH = (METRICS.screenWidth - PADDING * 2 - GAP) / 2;
-
 const Item = ({ item, onAddToCart, onInfoPress }) => {
   return (
     <View style={styles.container}>

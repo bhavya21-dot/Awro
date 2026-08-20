@@ -1,44 +1,42 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  FlatList,
-  Image,
-  ImageBackground,
-  Alert,
-  Keyboard,
-} from 'react-native';
+import { View, StyleSheet, FlatList, Alert, Keyboard } from 'react-native';
+import { KeyboardAwareFlatList } from 'react-native-keyboard-aware-scroll-view';
 import DatePicker from 'react-native-date-picker';
 import { COLORS, METRICS, Typography } from '../../../Config/AppStyling';
 import CartItem from '../../../Components/RenderItems/CartItem';
-import { CartHeader, CartFooter } from './Components';
+import { CartHeader, CartFooter, Empty } from './Components';
 import { useDispatch, useSelector } from 'react-redux';
-import { CONSTANTS, ICONS } from '../../../Config';
-import { navigate } from '../../../Helpers/Navigation';
+import { CONSTANTS } from '../../../Config';
 import { LoaderModal, LocationModal } from '../../../Components/Modals';
 import { formatDate, formatTime } from '../../../Helpers/FormatDateTime';
 import {
   createOrderRequest,
   getCartItemsRequest,
   getLocationRequest,
+  resetCart,
   setCouponData,
+  updateCartItemQuantity,
 } from '../../../Redux/Slices/ProductSlice';
 import { Button } from '../../../Components/Common';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../../i18n/locales/keys';
+import { goBack } from '../../../Helpers/Navigation';
 
 const Cart = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const { getCartRes, locationRes, cartId, couponData, createOrderRes } =
-    useSelector(state => state.product);
-  console.log('Coupon Data: ', couponData);
+  const {
+    cartItems = [],
+    getCartRes,
+    locationRes,
+    cartId,
+    couponData,
+    createOrderRes,
+  } = useSelector(state => state.product);
+  //console.log('Coupon Data: ', couponData);
 
   const [quantity, setQuantity] = useState('');
-  const [cartItems, setCartItems] = useState([]);
+  const cartLength = cartItems.length;
   const [locationVisible, setLocationVisible] = useState(false);
   const [location, setLocation] = useState([]);
   const [selectedLocation, setSelectedLocation] = useState(null);
@@ -53,6 +51,54 @@ const Cart = () => {
   const [timeString, setTimeString] = useState('');
   const [openTimePicker, setOpenTimePicker] = useState(false);
   const [visible, setVisible] = useState(false);
+
+  // --------------- Date and Time Functions ---------------
+  const isSameDay = (firstDate, secondDate) =>
+    firstDate.toDateString() === secondDate.toDateString();
+
+  const getMinimumTime = (date = selectedDate) => {
+    const now = new Date();
+    now.setSeconds(0, 0);
+    const minimumTime = new Date(now.getTime() + 20 * 60 * 1000);
+
+    return isSameDay(date, now) ? minimumTime : undefined;
+  };
+
+  const onConfirmTime = time => {
+    const minimumTime = getMinimumTime();
+
+    if (time < minimumTime) {
+      setOpenTimePicker(false);
+      setSelectedTime(minimumTime);
+      Alert.alert(
+        t(i18nKey.ALERTS.INVALIDTIME),
+        t(i18nKey.ALERTS.INVALIDTIMEMSG),
+        [
+          {
+            text: t(i18nKey.BUTTONS.OK),
+            onPress: () => setOpenTimePicker(true),
+          },
+        ],
+      );
+      return;
+    }
+    setOpenTimePicker(false);
+    setSelectedTime(time);
+    setTimeString(formatTime(time));
+  };
+
+  const onConfirmDate = date => {
+    setOpenDatePicker(false);
+    setSelectedDate(date);
+    setDateString(formatDate(date));
+    if (isSameDay(date, new Date())) {
+      const minimumTime = getMinimumTime(date);
+
+      if (selectedTime < minimumTime) {
+        setTimeString('');
+      }
+    }
+  };
 
   const total = cartItems.reduce((sum, item) => {
     const itemQuantity = Number(item?.quantity) || 1;
@@ -69,36 +115,44 @@ const Cart = () => {
 
   const applyQuantityToAll = () => {
     const newQty = Number(quantity) || 0;
-    setCartItems(currentItems =>
-      currentItems.map(item => ({
-        ...item,
-        quantity: newQty,
-      })),
-    );
+
+    if (newQty >= 1000) {
+      Alert.alert(t(i18nKey.ALERTS.QTY), t(i18nKey.ALERTS.HIGHQTYTEXT));
+      Keyboard.dismiss();
+      return;
+    }
+    cartItems.forEach(item => {
+      dispatch(
+        updateCartItemQuantity({
+          foodId: item.foodId,
+          quantity: newQty,
+        }),
+      );
+    });
     Keyboard.dismiss();
   };
 
   useEffect(() => {
-    setVisible(true);
     dispatch(getCartItemsRequest());
   }, []);
 
   useEffect(() => {
     if (!getCartRes) return;
 
-    const { response } = getCartRes;
+    const { status, response } = getCartRes;
 
-    if (response) {
+    if (status === CONSTANTS.RESPONSE.NULL) {
+      setVisible(true);
+    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
       console.log('Cart Items: ', response?.data);
-      const cart = response?.data?.cart_items || [];
-      //console.log('Food: ', foodItems);
-      setCartItems(cart);
+    } else if (status === CONSTANTS.RESPONSE.FAILED) {
+      Alert.alert(t(i18nKey.ALERTS.CART), t(i18nKey.ALERTS.CARTTEXT));
+      return;
     }
     setVisible(false);
   }, [getCartRes]);
 
   const onLocationPress = () => {
-    setVisible(true);
     dispatch(getLocationRequest());
     setLocationVisible(true);
   };
@@ -111,11 +165,16 @@ const Cart = () => {
   useEffect(() => {
     if (!locationRes) return;
 
-    const { response } = locationRes;
+    const { status, response } = locationRes;
 
-    if (response) {
+    if (status === CONSTANTS.RESPONSE.NULL) {
+      setVisible(true);
+    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
       setLocation(response?.data);
       //console.log(response?.data);
+    } else if (status === CONSTANTS.RESPONSE.FAILED) {
+      Alert.alert(t(i18nKey.ALERTS.LOCATION), t(i18nKey.ALERTS.LOCATIONTEXT));
+      return;
     }
     setVisible(false);
   }, [locationRes]);
@@ -130,13 +189,9 @@ const Cart = () => {
 
   const handlePayment = () => {
     if (!dateString || !timeString || !locationString) {
-      Alert.alert(
-        'Empty fields',
-        'Please make sure to fill in all the fields before proceeding',
-      );
+      Alert.alert(t(i18nKey.ALERTS.INFO), t(i18nKey.ALERTS.INFOTEXT));
       return;
     }
-    setVisible(true);
     const payload = {
       cartId: cartId,
       scheduleDate: dateString,
@@ -152,11 +207,25 @@ const Cart = () => {
   useEffect(() => {
     if (!createOrderRes) return;
 
-    const { response } = createOrderRes;
+    const { status, response } = createOrderRes;
 
-    if (response) {
+    if (status === CONSTANTS.RESPONSE.NULL) {
+    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
       //console.log('Create Order Response: ', response);
-      //Alert.alert('Order Created', 'Ypur order has been created successfully');
+      Alert.alert(t(i18nKey.ALERTS.ORDER), t(i18nKey.ALERTS.ORDERTEXT), [
+        {
+          text: t(i18nKey.BUTTONS.OK),
+          style: 'default',
+          onPress: () => goBack(),
+        },
+      ]);
+      dispatch(resetCart());
+
+      return;
+    } else if (status === CONSTANTS.RESPONSE.FAILED) {
+      Alert.alert(t(i18nKey.ALERTS.ORDERFAIL), t(i18nKey.ALERTS.ORDERFAILTEXT));
+      console.log('Error while ordering: ', response);
+      return;
     }
     setVisible(false);
   }, [createOrderRes]);
@@ -165,21 +234,19 @@ const Cart = () => {
     ? `${selectedLocation.address || ''}, ${selectedLocation.city || ''}, ${
         selectedLocation.pincode || ''
       }`
-    : 'Select your location';
+    : t(i18nKey.PLACEHOLDERS.LOCATION);
 
-  const handleQuantityChange = useCallback((item, newQty, calculatedTotal) => {
-    setCartItems(currentItems =>
-      currentItems.map(cartItem =>
-        cartItem.id === item.id
-          ? {
-              ...cartItem,
-              quantity: newQty,
-              itemTotal: calculatedTotal,
-            }
-          : cartItem,
-      ),
-    );
-  }, []);
+  const handleQuantityChange = useCallback(
+    (item, newQty) => {
+      dispatch(
+        updateCartItemQuantity({
+          foodId: item.foodId,
+          quantity: newQty,
+        }),
+      );
+    },
+    [dispatch],
+  );
 
   const renderCartItem = useCallback(
     ({ item }) => (
@@ -195,7 +262,10 @@ const Cart = () => {
 
   return (
     <View style={styles.container}>
-      <FlatList
+      <KeyboardAwareFlatList
+        extraHeight={METRICS.s(120)}
+        extraScrollHeight={METRICS.s(60)}
+        bounces={cartLength > 0}
         data={cartItems}
         keyExtractor={item => item?.id}
         showsVerticalScrollIndicator={false}
@@ -203,33 +273,39 @@ const Cart = () => {
         keyboardShouldPersistTaps="handled"
         style={styles.container}
         ListHeaderComponent={
-          <CartHeader
-            quantity={quantity}
-            setQuantity={setQuantity}
-            onApply={applyQuantityToAll}
-            t={t}
-          />
+          cartLength > 0 && (
+            <CartHeader
+              quantity={quantity}
+              setQuantity={setQuantity}
+              onApply={applyQuantityToAll}
+              t={t}
+            />
+          )
         }
         renderItem={renderCartItem}
         ListFooterComponent={
-          <CartFooter
-            t={t}
-            timeString={timeString}
-            dateString={dateString}
-            onCouponRemove={onCouponRemove}
-            setNote={setNote}
-            setOpenDatePicker={setOpenDatePicker}
-            setOpenTimePicker={setOpenTimePicker}
-            onLocationPress={onLocationPress}
-            selectedLocation={selectedLocation}
-            locationString={locationString}
-            note={note}
-            total={total}
-            deliveryCharge={deliveryCharge}
-            appliedDiscount={appliedDiscount}
-            finalTotal={finalTotal}
-          />
+          cartLength > 0 && (
+            <CartFooter
+              t={t}
+              timeString={timeString}
+              dateString={dateString}
+              onCouponRemove={onCouponRemove}
+              setNote={setNote}
+              setOpenDatePicker={setOpenDatePicker}
+              setOpenTimePicker={setOpenTimePicker}
+              onLocationPress={onLocationPress}
+              selectedLocation={selectedLocation}
+              locationString={locationString}
+              note={note}
+              total={total}
+              deliveryCharge={deliveryCharge}
+              appliedDiscount={appliedDiscount}
+              finalTotal={finalTotal}
+              couponData={couponData}
+            />
+          )
         }
+        ListEmptyComponent={<Empty />}
       />
 
       <LoaderModal visible={visible} />
@@ -239,13 +315,9 @@ const Cart = () => {
         open={openDatePicker}
         date={selectedDate}
         mode="date"
-        title="Select Delivery Date"
-        minimumDate={new Date()}
-        onConfirm={date => {
-          setOpenDatePicker(false);
-          setSelectedDate(date);
-          setDateString(formatDate(date));
-        }}
+        title={t(i18nKey.TITLES.DATEPICKER)}
+        minimumDate={new Date(new Date().setHours(0, 0, 0, 0))}
+        onConfirm={date => onConfirmDate(date)}
         onCancel={() => {
           setOpenDatePicker(false);
         }}
@@ -256,24 +328,23 @@ const Cart = () => {
         open={openTimePicker}
         date={selectedTime}
         mode="time"
-        title="Select Delivery Time"
-        onConfirm={time => {
-          setOpenTimePicker(false);
-          setSelectedTime(time);
-          setTimeString(formatTime(time));
-        }}
+        minimumDate={getMinimumTime()}
+        title={t(i18nKey.TITLES.TIMEPICKER)}
+        onConfirm={time => onConfirmTime(time)}
         onCancel={() => {
           setOpenTimePicker(false);
         }}
       />
 
-      <View style={styles.cartpay}>
-        <Button
-          text={t(i18nKey.BUTTONS.CARTPAY)}
-          onPress={handlePayment}
-          style={styles.btnStyle}
-        />
-      </View>
+      {cartLength > 0 && (
+        <View style={styles.cartpay}>
+          <Button
+            text={t(i18nKey.BUTTONS.CARTPAY)}
+            onPress={handlePayment}
+            style={styles.btnStyle}
+          />
+        </View>
+      )}
 
       <LocationModal
         visible={locationVisible}
@@ -356,7 +427,6 @@ const styles = StyleSheet.create({
     color: COLORS.WHITE,
     fontSize: Typography.fontSizes.fs14,
     fontFamily: Typography.fontFamily.Primary.SemiBold,
-    //marRight: METRICS.s(100),
   },
   divider: {
     height: 1,

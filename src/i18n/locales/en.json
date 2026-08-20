@@ -7,7 +7,8 @@
     "remove": "Remove",
     "cartpay": "Pay To Continue",
     "cancel": "CANCEL",
-    "logoutmodal": "LOGOUT"
+    "logoutmodal": "LOGOUT",
+    "ok": "OK"
   },
   "labels": {
     "email": "Email ID",
@@ -28,7 +29,9 @@
     "deliverycharge": "Delivery Charge",
     "discount": "Discount",
     "total": "Total",
-    "applycoupon": "Apply Coupon"
+    "applycoupon": "Apply Coupon",
+    "datePicker": "Select Delivery Date",
+    "timePicker": "Select Delivery Time"
   },
   "texts": {
     "free": "Free",
@@ -37,7 +40,9 @@
     "privacypolicy": "Privacy Policy",
     "termsofuse": "Terms of Use",
     "entercred": "Enter credentials to continue",
-    "whatsonmind":"What's on Your Mind? "
+    "whatsonmind":"What's on Your Mind?",
+    "savingsText": "Save ${{value}} with this coupon",
+    "savedAmount": "${{price}} saved with '{{title}}'"
   },
   "placeholders": {
     "enterquantity": "Enter quantity...",
@@ -46,13 +51,41 @@
     "deliverytime": "Select a delivery time",
     "deliverydate": "Select date",
     "enteremail": "Enter your email",
-    "enterpassword": "Enter your password"
+    "enterpassword": "Enter your password",
+    "location": "Select your location",
+    "food": "Fruit Salad",
+    "noDescription": "Description Not Available"
   },
   "msg": {
-    "logout": "Are you sure you want to logout?"
+    "logout": "Are you sure you want to logout?",
+    "emptyCart": "Your cart is empty!",
+    "emptyCartSub": "Add some items to get started",
+    "loading": "Loading..."
   },
   "tabs":{
     "current": "Current",
     "partner": "Partner Marketplace"
+  },
+  "alerts":{
+    "highQty": "High Quantity Selected",
+    "highQtyText": "You cannot order more than 999 items at a time. Please enter a quantity under 1000.",
+    "login": "Login Failed",
+    "loginText": "We couldn't log you in right now. Please check your connection and try again in a few moments.",
+    "info": "Missing Information",
+    "infoText": "Please fill in all required fields to continue.",
+    "cart": "Cart unavailable",
+    "cartText": "Unable to retrieve your cart right now. Please try again.",
+    "location": "Locations unavailable",
+    "locationText": "We couldn't detect your location. Please try again.",
+    "order": "Order Created!",
+    "orderText": "Your order has been placed successfully.",
+    "orderFail": "Order Failed",
+    "orderFailText": "Something went wrong on our end. Your cart is safe—please try placing your order again in a few moments.",
+    "addedToCart": "Added to Cart!",
+    "addedToCartText": "Your item was successfully added to cart",
+    "failAddToCart": "Couldn’t Add Item",
+    "failedAddToCartMsg": "Please try adding it to your cart again.",
+    "invalidTime": "Invalid Time Selected",
+    "invalidTimeMsg": "Please choose a time at least 20 minutes from now so we have time to prepare your order."
   }
 }

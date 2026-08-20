@@ -3,7 +3,7 @@ import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import TabBarBg from './TabBarBg';
 import { COLORS, METRICS } from '../../Config/AppStyling';
-import { ICONS } from '../../Config';
+import { CONSTANTS, ICONS } from '../../Config';
 import { useSelector } from 'react-redux';
 
 const TAB_ICONS = {
@@ -25,9 +25,13 @@ const TAB_ICONS = {
   },
 };
 
-const BottomBar = ({ state, descriptors, navigation }) => {
+const BottomBar = ({ state, navigation }) => {
   const { cartItems } = useSelector(state => state.product);
-  const count = cartItems.length;
+  console.log('Cart Items on Tab Bar: ', cartItems);
+  const count = cartItems.reduce(
+    (sum, item) => sum + Number(item.itemCount || 0),
+    0,
+  );
   const insets = useSafeAreaInsets();
 
   return (
@@ -67,7 +71,7 @@ const BottomBar = ({ state, descriptors, navigation }) => {
             }
           };
 
-          if (route.name === 'Cart') {
+          if (route.name === CONSTANTS.NAV.CART) {
             return <View key={route.key} style={styles.emptySpace} />;
           }
 

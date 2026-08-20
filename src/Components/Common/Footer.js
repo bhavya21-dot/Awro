@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
 import React from 'react';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
-import { ICONS } from '../../Config';
+import { CONSTANTS, ICONS } from '../../Config';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../i18n/locales/keys';
 
@@ -30,7 +30,7 @@ const Footer = ({ text, type }) => {
         <TouchableOpacity>
           <Text style={styles.legalText}>{t(i18nKey.TEXTS.PRIVACYPOLICY)}</Text>
         </TouchableOpacity>
-        <Text style={styles.legalDivider}>|</Text>
+        <Text style={styles.legalDivider}>{CONSTANTS.TEXTS.DIVIDER}</Text>
         <TouchableOpacity>
           <Text style={styles.legalText}>{t(i18nKey.TEXTS.TERMSOFUSE)}</Text>
         </TouchableOpacity>
@@ -64,7 +64,6 @@ const styles = StyleSheet.create({
     color: COLORS.WHITE,
     fontSize: Typography.fontSizes.fs13,
     fontFamily: Typography.fontFamily.Primary.SemiBold,
-    //fontWeight: 'bold',
   },
   legalLinksRow: {
     flexDirection: 'row',
