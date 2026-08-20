@@ -18,8 +18,6 @@ const Coupon = () => {
   );
   const [couponsData, setCouponsData] = useState([]);
   const [visible, setVisible] = useState(false);
-  const [applied, setApplied] = useState(false);
-
   useEffect(() => {
     dispatch(getCouponsRequest());
   }, [dispatch]);
@@ -43,6 +41,8 @@ const Coupon = () => {
   }, [couponRes]);
 
   const onApply = coupon => {
+    if (Number(coupon?.discountValue) === 100) return;
+
     dispatch(setCouponData(coupon));
     goBack();
     // const payload = {
@@ -65,14 +65,19 @@ const Coupon = () => {
     <>
       <View style={styles.container}>
         <FlatList
-          data={couponsData}
+          data={couponsData.filter(
+            coupon => Number(coupon?.discountValue) !== 100,
+          )}
           keyExtractor={item => item.id}
           showsVerticalScrollIndicator={false}
           renderItem={({ item }) => (
             <CouponCard
               item={item}
               onPress={() => onApply(item)}
-              applied={couponData?.id === item.id}
+              applied={
+                couponData?.id === item.id ||
+                Number(item?.discountValue) === 100
+              }
             />
           )}
           contentContainerStyle={styles.list}
