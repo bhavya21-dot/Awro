@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useState } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -29,23 +29,26 @@ const CartItem = ({ item, onQuantityChange }) => {
     setQuantity(Number(item?.quantity ?? item?.itemCount) || 1);
   }, [item?.quantity, item?.itemCount]);
 
-  const updateQuantity = value => {
-    const parsedQuantity = Number(value);
+  const updateQuantity = useMemo(
+    value => {
+      const parsedQuantity = Number(value);
 
-    if (!Number.isFinite(parsedQuantity)) {
-      return;
-    }
+      if (!Number.isFinite(parsedQuantity)) {
+        return;
+      }
 
-    const nextQuantity = Math.min(
-      MAX,
-      Math.max(MIN, Math.floor(parsedQuantity)),
-    );
+      const nextQuantity = Math.min(
+        MAX,
+        Math.max(MIN, Math.floor(parsedQuantity)),
+      );
 
-    const newTotal = itemPrice * nextQuantity;
+      const newTotal = itemPrice * nextQuantity;
 
-    setQuantity(nextQuantity);
-    onQuantityChange?.(nextQuantity, newTotal);
-  };
+      setQuantity(nextQuantity);
+      onQuantityChange?.(nextQuantity, newTotal);
+    },
+    [itemPrice, onQuantityChange],
+  );
 
   const productImage = {
     uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5s3uC1OmADS5mdpNCD_yFJKa2aK5qXr8JLA7Ya--7cIA5cu-hHOFdihk&s=10',

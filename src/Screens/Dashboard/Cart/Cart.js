@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, StyleSheet, Alert, Keyboard } from 'react-native';
 import { KeyboardAwareFlatList } from 'react-native-keyboard-aware-scroll-view';
 import DatePicker from 'react-native-date-picker';
@@ -35,7 +35,7 @@ const Cart = () => {
     createOrderRes,
   } = useSelector(state => state.product);
   //console.log('Coupon Data: ', couponData);
-  console.log('Cart Items: ', cartItems);
+  //console.log('Cart Items: ', cartItems);
 
   const [quantity, setQuantity] = useState('');
   const cartLength = cartItems.length;
@@ -122,13 +122,17 @@ const Cart = () => {
   const parsePrice = value =>
     Number(String(value ?? '').replace(/[^0-9.-]/g, '')) || 0;
 
-  const total = cartItems.reduce((sum, item) => {
-    const itemQuantity = Number(item?.quantity ?? item?.itemCount) || 1;
+  const total = useMemo(
+    () =>
+      cartItems.reduce((sum, item) => {
+        const itemQuantity = Number(item?.quantity ?? item?.itemCount) || 1;
 
-    const itemPrice = parsePrice(item?.food_item?.price ?? item?.price);
+        const itemPrice = parsePrice(item?.food_item?.price ?? item?.price);
 
-    return sum + itemQuantity * itemPrice;
-  }, 0);
+        return sum + itemQuantity * itemPrice;
+      }, 0),
+    [cartItems],
+  );
 
   const discountPercent = couponData
     ? Number(couponData?.discountValue) || 0
@@ -180,7 +184,6 @@ const Cart = () => {
 
   const onLocationPress = () => {
     dispatch(getLocationRequest());
-    setLocationVisible(true);
   };
 
   const handleSelectedLocation = loc => {
@@ -189,21 +192,26 @@ const Cart = () => {
   };
 
   useEffect(() => {
-    if (!locationRes) return;
+    const fetchLocationResponse = () => {
+      if (!locationRes) return;
 
-    const { status, response } = locationRes;
+      const { status, response } = locationRes;
+      console.log('Location Response: ', response);
 
-    if (status === CONSTANTS.RESPONSE.NULL) {
-      setVisible(true);
-    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      setLocation(response?.data);
-      //console.log(response?.data);
-    } else if (status === CONSTANTS.RESPONSE.FAILED) {
-      Alert.alert(t(i18nKey.ALERTS.LOCATION), t(i18nKey.ALERTS.LOCATIONTEXT));
-      return;
-    }
-    setVisible(false);
-  }, [locationRes, t]);
+      if (status === CONSTANTS.RESPONSE.NULL) {
+        setVisible(true);
+      } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
+        setVisible(false);
+        setLocation(response?.data);
+        //console.log(response?.data);
+      } else if (status === CONSTANTS.RESPONSE.FAILED) {
+        setVisible(false);
+        Alert.alert(t(i18nKey.ALERTS.LOCATION), t(i18nKey.ALERTS.LOCATIONTEXT));
+        return;
+      }
+    };
+    fetchLocationResponse();
+  }, [locationRes, visible]);
 
   const onCloseLocationModal = () => {
     setLocationVisible(false);

@@ -62,22 +62,25 @@ const Home = () => {
 
   // --------------------------------------------------- Add To Cart -------------------------------------------------------------------------
 
-  const addToCart = item => {
-    const payload = {
-      items: [
-        {
-          foodId: item.id,
-          itemCount: 1,
-          price: Number(item.price.slice(1)),
-          businessId: 4,
-          businessProductId: 20,
-          scheduleDateId: 12,
-          scheduleDate: '2026-03-15',
-        },
-      ],
-    };
-    dispatch(addToCartRequest(payload));
-  };
+  const addToCart = useCallback(
+    item => {
+      const payload = {
+        items: [
+          {
+            foodId: item.id,
+            itemCount: 1,
+            price: Number(item.price.slice(1)),
+            businessId: 4,
+            businessProductId: 20,
+            scheduleDateId: 12,
+            scheduleDate: '2026-03-15',
+          },
+        ],
+      };
+      dispatch(addToCartRequest(payload));
+    },
+    [dispatch],
+  );
 
   // -------------------------------------------------------- X ------------------------------------------------------------------------------
 
