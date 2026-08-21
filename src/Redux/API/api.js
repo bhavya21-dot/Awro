@@ -1,13 +1,14 @@
 import { VARIABLES } from '../../Config';
 import axios from 'axios';
 import { GLOBAL } from '../../Helpers/Global';
+import store from '../store';
+import { logout } from '../Slices/AuthSlice';
+import { reduxStorage } from '../Storage';
 
 const BASE_URL_DEV = VARIABLES.BASE_URL;
 const IP = VARIABLES.IP;
-const userToken = GLOBAL.userToken;
-const token = GLOBAL.refreshToken;
-console.log('Refresh: ', token);
-console.log('User: ', userToken);
+// console.log('Refresh: ', token);
+// console.log('User: ', userToken);
 
 const apiClient = axios.create({
   baseURL: BASE_URL_DEV,
@@ -39,6 +40,22 @@ apiClient.interceptors.request.use(
     return config;
   },
   error => Promise.reject(error),
+);
+
+let isLoggingOut = false;
+
+apiClient.interceptors.response.use(
+  response => response,
+  async error => {
+    if (error.response?.status === 401) {
+      isLoggingOut = true;
+      GLOBAL.userToken = null;
+      store.dispatch(logout());
+      await reduxStorage.removeItem('user-token');
+      isLoggingOut = false;
+    }
+    return Promise.reject(error);
+  },
 );
 
 export const API = {

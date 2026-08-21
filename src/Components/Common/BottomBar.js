@@ -27,7 +27,7 @@ const TAB_ICONS = {
 
 const BottomBar = ({ state, navigation }) => {
   const { cartItems } = useSelector(state => state.product);
-  console.log('Cart Items on Tab Bar: ', cartItems);
+  //console.log('Cart Items on Tab Bar: ', cartItems);
   const count = cartItems.reduce(
     (sum, item) => sum + Number(item.itemCount || 0),
     0,

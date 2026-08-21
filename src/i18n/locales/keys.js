@@ -87,5 +87,6 @@ export const i18nKey = {
     FAILADDTOCARTMSG: 'alerts:failedAddToCartMsg',
     INVALIDTIME: 'alerts:invalidTime',
     INVALIDTIMEMSG: 'alerts:invalidTimeMsg',
+    LOGOUTFAIL: 'alerts:logoutFail',
   },
 };

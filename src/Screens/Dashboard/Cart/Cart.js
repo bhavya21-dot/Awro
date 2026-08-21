@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, StyleSheet, FlatList, Alert, Keyboard } from 'react-native';
+import { View, StyleSheet, Alert, Keyboard } from 'react-native';
 import { KeyboardAwareFlatList } from 'react-native-keyboard-aware-scroll-view';
 import DatePicker from 'react-native-date-picker';
 import { COLORS, METRICS, Typography } from '../../../Config/AppStyling';
@@ -27,6 +27,7 @@ const Cart = () => {
   const dispatch = useDispatch();
   const {
     cartItems = [],
+    cartLoaded,
     getCartRes,
     locationRes,
     cartId,
@@ -34,6 +35,7 @@ const Cart = () => {
     createOrderRes,
   } = useSelector(state => state.product);
   //console.log('Coupon Data: ', couponData);
+  console.log('Cart Items: ', cartItems);
 
   const [quantity, setQuantity] = useState('');
   const cartLength = cartItems.length;
@@ -100,9 +102,14 @@ const Cart = () => {
     }
   };
 
+  const parsePrice = value =>
+    Number(String(value ?? '').replace(/[^0-9.-]/g, '')) || 0;
+
   const total = cartItems.reduce((sum, item) => {
-    const itemQuantity = Number(item?.quantity) || 1;
-    const itemPrice = Number(item?.food_item?.price || item?.price) || 0;
+    const itemQuantity = Number(item?.quantity ?? item?.itemCount) || 1;
+
+    const itemPrice = parsePrice(item?.food_item?.price ?? item?.price);
+
     return sum + itemQuantity * itemPrice;
   }, 0);
 
@@ -133,8 +140,10 @@ const Cart = () => {
   };
 
   useEffect(() => {
-    dispatch(getCartItemsRequest());
-  }, []);
+    if (!cartLoaded) {
+      dispatch(getCartItemsRequest());
+    }
+  }, [cartLoaded, dispatch]);
 
   useEffect(() => {
     if (!getCartRes) return;
@@ -150,7 +159,7 @@ const Cart = () => {
       return;
     }
     setVisible(false);
-  }, [getCartRes]);
+  }, [getCartRes, t]);
 
   const onLocationPress = () => {
     dispatch(getLocationRequest());
@@ -177,7 +186,7 @@ const Cart = () => {
       return;
     }
     setVisible(false);
-  }, [locationRes]);
+  }, [locationRes, t]);
 
   const onCloseLocationModal = () => {
     setLocationVisible(false);
@@ -228,7 +237,7 @@ const Cart = () => {
       return;
     }
     setVisible(false);
-  }, [createOrderRes]);
+  }, [createOrderRes, dispatch, t]);
 
   const locationString = selectedLocation
     ? `${selectedLocation.address || ''}, ${selectedLocation.city || ''}, ${
@@ -252,8 +261,8 @@ const Cart = () => {
     ({ item }) => (
       <CartItem
         item={item}
-        onQuantityChange={(newQty, total) =>
-          handleQuantityChange(item, newQty, total)
+        onQuantityChange={(newQty, itemTotal) =>
+          handleQuantityChange(item, newQty, itemTotal)
         }
       />
     ),
@@ -267,7 +276,7 @@ const Cart = () => {
         extraScrollHeight={METRICS.s(60)}
         bounces={cartLength > 0}
         data={cartItems}
-        keyExtractor={item => item?.id}
+        keyExtractor={(item, index) => item?.id ?? `cart-item-${index}`}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
@@ -503,11 +512,6 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     paddingVertical: METRICS.s(3),
     paddingHorizontal: METRICS.s(16),
-  },
-  applyText: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs12,
-    fontFamily: Typography.fontFamily.Primary.SemiBold,
   },
   cartpay: {
     position: 'absolute',

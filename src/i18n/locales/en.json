@@ -86,6 +86,7 @@
     "failAddToCart": "Couldn’t Add Item",
     "failedAddToCartMsg": "Please try adding it to your cart again.",
     "invalidTime": "Invalid Time Selected",
-    "invalidTimeMsg": "Please choose a time at least 20 minutes from now so we have time to prepare your order."
+    "invalidTimeMsg": "Please choose a time at least 20 minutes from now so we have time to prepare your order.",
+    "logoutFail": "Something went wrong while logging you out. Please try again."
   }
 }

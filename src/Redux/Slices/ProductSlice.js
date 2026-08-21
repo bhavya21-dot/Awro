@@ -5,6 +5,7 @@ import { PRODUCT_REDUCER } from './SliceKeys';
 export const initialState = {
   products: [],
   cartItems: [],
+  cartLoaded: false,
 };
 
 const productSlice = createSlice({

@@ -19,7 +19,9 @@ const Home = () => {
   const { t } = useTranslation();
   //console.log('Token on Home: ', GLOBAL.userToken);
   const dispatch = useDispatch();
-  const { getProductRes, cartRes } = useSelector(state => state.product);
+  const { getProductRes, cartRes, cartLoaded } = useSelector(
+    state => state.product,
+  );
   const [productsArray, setProductsArray] = useState([]);
   const [visible, setVisible] = useState(false);
   //console.log(productsArray);
@@ -27,8 +29,13 @@ const Home = () => {
 
   useEffect(() => {
     dispatch(getProductRequest());
-    dispatch(getCartItemsRequest());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (!cartLoaded) {
+      dispatch(getCartItemsRequest());
+    }
+  }, [cartLoaded, dispatch]);
 
   useEffect(() => {
     if (!getProductRes) return;
@@ -83,7 +90,7 @@ const Home = () => {
       return;
     }
     //dispatch(resetCart());
-  }, [cartRes, dispatch]);
+  }, [cartRes, t]);
 
   const renderItem = ({ item }) => {
     return <Item item={item} onAddToCart={() => addToCart(item)} />;
