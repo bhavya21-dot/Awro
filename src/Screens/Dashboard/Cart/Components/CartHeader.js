@@ -6,7 +6,7 @@ import {
   TextInput,
   TouchableOpacity,
 } from 'react-native';
-import React from 'react';
+import React, { memo } from 'react';
 import { i18nKey } from '../../../../i18n/locales/keys';
 import { METRICS, COLORS, Typography } from '../../../../Config/AppStyling';
 import { ICONS } from '../../../../Config';
@@ -40,7 +40,7 @@ const CartHeader = ({ quantity, setQuantity, t, onApply }) => {
   );
 };
 
-export default CartHeader;
+export default memo(CartHeader);
 
 const styles = StyleSheet.create({
   sectionLabel: {

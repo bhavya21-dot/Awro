@@ -35,29 +35,36 @@ const Profile = () => {
     console.log('Dispatched logout');
   };
 
+  // ---------------------------------------------------------- Logout Response --------------------------------------------------------------
+
   useEffect(() => {
-    if (!logoutRes) return;
+    const checkLogoutResponse = () => {
+      if (!logoutRes) return;
 
-    const { status, response } = logoutRes;
-    console.log('Got the response: ', response);
-    if (!response) return;
+      const { status, response } = logoutRes;
+      console.log('Got the response: ', response);
+      if (!response) return;
 
-    if (status === CONSTANTS.RESPONSE.NULL) {
-      setVisible(true);
-    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      setVisible(false);
-      reduxStorage.removeItem('user-token');
-      GLOBAL.userToken = null;
-      setLogoutVisible(false);
-      dispatch(logout());
-      console.log('Success logout', response);
-    } else if (status === CONSTANTS.RESPONSE.FAILED) {
-      setVisible(false);
-      Alert.alert(t(i18nKey.ALERTS.LOGOUTFAIL));
-      console.log('Failed logout', response);
-      return;
-    }
+      if (status === CONSTANTS.RESPONSE.NULL) {
+        setVisible(true);
+      } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
+        setVisible(false);
+        reduxStorage.removeItem('user-token');
+        GLOBAL.userToken = null;
+        setLogoutVisible(false);
+        dispatch(logout());
+        console.log('Success logout', response);
+      } else if (status === CONSTANTS.RESPONSE.FAILED) {
+        setVisible(false);
+        Alert.alert(t(i18nKey.ALERTS.LOGOUTFAIL));
+        console.log('Failed logout', response);
+        return;
+      }
+    };
+    checkLogoutResponse();
   }, [logoutRes, dispatch]);
+
+  // -------------------------------------------------------- X ------------------------------------------------------------------------------
 
   const handleLogout = () => {
     setLogoutVisible(true);

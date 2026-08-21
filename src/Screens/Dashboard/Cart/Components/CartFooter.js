@@ -6,7 +6,7 @@ import {
   Image,
   TextInput,
 } from 'react-native';
-import React from 'react';
+import React, { memo } from 'react';
 import { METRICS, COLORS, Typography } from '../../../../Config/AppStyling';
 import { ICONS, CONSTANTS } from '../../../../Config';
 import { i18nKey } from '../../../../i18n/locales/keys';
@@ -71,7 +71,11 @@ const CartFooter = ({
         <Text style={styles.sectionTitle}>
           {t(i18nKey.TITLES.SCHEDULEDELIVERY)}
         </Text>
-        <TouchableOpacity onPress={onHintPress}>
+        <TouchableOpacity
+          onPress={onHintPress}
+          hitSlop={styles.hitSlop}
+          activeOpacity={0.8}
+        >
           <Image
             source={ICONS.INFO}
             resizeMode="cover"
@@ -183,7 +187,7 @@ const CartFooter = ({
   );
 };
 
-export default CartFooter;
+export default memo(CartFooter);
 
 const styles = StyleSheet.create({
   couponRow: {
@@ -313,5 +317,11 @@ const styles = StyleSheet.create({
     color: COLORS.GRAY_350,
     fontSize: Typography.fontSizes.fs12,
     fontFamily: Typography.fontFamily.Primary.Medium,
+  },
+  hitSlop: {
+    left: 5,
+    right: 15,
+    top: 15,
+    bottom: 15,
   },
 });

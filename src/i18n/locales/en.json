@@ -28,7 +28,7 @@
     "location": "Location",
     "note": "Note",
     "summary": "Summary",
-    "price": "Price",
+    "price": "Subtotal",
     "deliverycharge": "Delivery Charge",
     "discount": "Discount",
     "total": "Total",
@@ -96,6 +96,6 @@
     "logoutFail": "Something went wrong while logging you out. Please try again."
   },
   "hints":{
-    "deliveryHint": "Delivery date must be within the next 5 days. For today, please select a time at least 20 minutes from now."
+    "deliveryHint": "Please select a time at least 20 minutes from now for today’s delivery, or pick a date within the next 5 days."
   }
 }

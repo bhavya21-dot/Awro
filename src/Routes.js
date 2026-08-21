@@ -108,6 +108,16 @@ const Routes = () => {
             headerShown: false,
             cardStyle: { backgroundColor: 'transparent' },
             sceneContainerStyle: { backgroundColor: 'transparent' },
+            headerTitleStyle: { color: COLORS.WHITE },
+            headerStyle: { backgroundColor: 'transparent' },
+            headerShadowVisible: false,
+            unstable_headerLeftItems: () => [
+              {
+                type: 'custom',
+                element: <BackBtn />,
+                hidesSharedBackground: true,
+              },
+            ],
           }}
           //initialRouteName={CONSTANTS.NAV.MAIN}
         >
@@ -143,25 +153,16 @@ const Routes = () => {
                 name={CONSTANTS.NAV.CART}
                 component={Cart}
                 options={{
-                  headerLeft: () => <BackBtn />,
                   headerShown: true,
-                  headerShadowVisible: false,
-                  headerStyle: { backgroundColor: 'transparent' },
                   title: CONSTANTS.NAV.CART,
-                  headerTitleStyle: { color: COLORS.WHITE },
                 }}
               />
               <Root.Screen
                 name={CONSTANTS.NAV.COUPON}
                 component={Coupon}
                 options={{
-                  headerLeft: () => <BackBtn />,
                   headerShown: true,
-                  headerShadowVisible: false,
-                  headerBackVisible: false,
-                  headerStyle: { backgroundColor: 'transparent' },
                   title: CONSTANTS.NAV.COUPON,
-                  headerTitleStyle: { color: COLORS.WHITE },
                 }}
               />
             </>

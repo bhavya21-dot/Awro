@@ -37,21 +37,30 @@ const Home = () => {
     }
   }, [cartLoaded, dispatch]);
 
+  // ---------------------------------------------------------- Get Home Products --------------------------------------------------------------
+
   useEffect(() => {
-    if (!getProductRes) return;
+    const fetchHomeProducts = () => {
+      if (!getProductRes) return;
 
-    const { status, response } = getProductRes;
-    //console.log('Response on Home: ', response);
+      const { status, response } = getProductRes;
+      //console.log('Response on Home: ', response);
 
-    if (status === CONSTANTS.RESPONSE.NULL) {
-      setVisible(true);
-    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      setVisible(false);
-      setProductsArray(response?.data);
-    } else if (status === CONSTANTS.RESPONSE.FAILED) {
-      console.log('Failed to get home products: ', response);
-    }
+      if (status === CONSTANTS.RESPONSE.NULL) {
+        setVisible(true);
+      } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
+        setVisible(false);
+        setProductsArray(response?.data);
+      } else if (status === CONSTANTS.RESPONSE.FAILED) {
+        console.log('Failed to get home products: ', response);
+      }
+    };
+    fetchHomeProducts();
   }, [getProductRes]);
+
+  // -------------------------------------------------------- X ------------------------------------------------------------------------------
+
+  // --------------------------------------------------- Add To Cart -------------------------------------------------------------------------
 
   const addToCart = item => {
     const payload = {
@@ -70,27 +79,36 @@ const Home = () => {
     dispatch(addToCartRequest(payload));
   };
 
+  // -------------------------------------------------------- X ------------------------------------------------------------------------------
+
+  // ------------------------------------------ Get Cart Items (For Badge Count) -------------------------------------------------------------
+
   useEffect(() => {
-    if (!cartRes) return;
+    const checkAddToCartResponse = () => {
+      if (!cartRes) return;
 
-    const { status, response } = cartRes;
-    console.log('Cart Response: ', response);
+      const { status, response } = cartRes;
+      console.log('Cart Response: ', response);
 
-    if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      Alert.alert(
-        t(i18nKey.ALERTS.ADDEDTOCART),
-        t(i18nKey.ALERTS.ADDEDTOCARTMSG),
-      );
-      return;
-    } else if (status === CONSTANTS.RESPONSE.FAILED) {
-      Alert.alert(
-        t(i18nKey.ALERTS.FAILADDTOCART),
-        t(i18nKey.ALERTS.FAILADDTOCARTMSG),
-      );
-      return;
-    }
+      if (status === CONSTANTS.RESPONSE.SUCCESS) {
+        Alert.alert(
+          t(i18nKey.ALERTS.ADDEDTOCART),
+          t(i18nKey.ALERTS.ADDEDTOCARTMSG),
+        );
+        return;
+      } else if (status === CONSTANTS.RESPONSE.FAILED) {
+        Alert.alert(
+          t(i18nKey.ALERTS.FAILADDTOCART),
+          t(i18nKey.ALERTS.FAILADDTOCARTMSG),
+        );
+        return;
+      }
+    };
+    checkAddToCartResponse();
     //dispatch(resetCart());
   }, [cartRes, t]);
+
+  // ------------------------------------------------------------ X --------------------------------------------------------------------------
 
   const renderItem = useCallback(
     ({ item }) => {

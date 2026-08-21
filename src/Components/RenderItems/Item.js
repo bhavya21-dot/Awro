@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
-import React from 'react';
+import React, { memo } from 'react';
 import { ICONS } from '../../Config';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 
@@ -57,7 +57,7 @@ const Item = ({ item, onAddToCart, onInfoPress }) => {
   );
 };
 
-export default Item;
+export default memo(Item);
 
 const styles = StyleSheet.create({
   container: {

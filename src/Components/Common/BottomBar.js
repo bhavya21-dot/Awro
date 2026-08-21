@@ -2,7 +2,7 @@ import { StyleSheet, Text, View, TouchableOpacity, Image } from 'react-native';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import TabBarBg from './TabBarBg';
-import { COLORS, METRICS } from '../../Config/AppStyling';
+import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import { CONSTANTS, ICONS } from '../../Config';
 import { useSelector } from 'react-redux';
 import { navigate } from '../../Helpers/Navigation';
@@ -105,7 +105,7 @@ export default BottomBar;
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: -30,
+    bottom: METRICS.s(-30),
     left: 0,
     right: 0,
     height: METRICS.s(120),
@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: METRICS.s(110),
     alignItems: 'center',
-    paddingHorizontal: 14,
+    paddingHorizontal: METRICS.s(14),
   },
 
   tabButton: {
@@ -137,16 +137,16 @@ const styles = StyleSheet.create({
 
   activeIndicator: {
     position: 'absolute',
-    bottom: 12,
-    width: 20,
-    height: 3,
+    bottom: METRICS.s(12),
+    width: METRICS.s(20),
+    height: METRICS.s(3),
     backgroundColor: COLORS.ACCENT,
     borderRadius: 2,
   },
 
   centerButtonWrapper: {
     position: 'absolute',
-    top: -26,
+    top: METRICS.s(-26),
     alignSelf: 'center',
     width: METRICS.s(64),
     height: METRICS.s(64),
@@ -166,8 +166,8 @@ const styles = StyleSheet.create({
 
   badge: {
     position: 'absolute',
-    top: 14,
-    right: 8,
+    top: METRICS.s(14),
+    right: METRICS.s(8),
     backgroundColor: COLORS.RED,
     borderRadius: METRICS.s(11),
     minWidth: METRICS.s(22),
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
 
   badgeText: {
     color: COLORS.WHITE,
-    fontSize: 10,
-    fontWeight: 'bold',
+    fontSize: Typography.fontSizes.fs11,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
   },
 });

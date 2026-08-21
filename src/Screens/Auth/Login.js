@@ -9,6 +9,7 @@ import {
   Keyboard,
   Image,
   Alert,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { Input, Button, Footer } from '../../Components/Common';
 import { SafeAreaView } from 'react-native-safe-area-context';

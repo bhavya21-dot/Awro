@@ -50,11 +50,13 @@ const LiveTracking = () => {
         startOnBoot: true,
         enableHeadless: true,
       },
-      notification: {
-        title: 'Route Tracking Active',
-        text: 'Recording your route in the background...',
-        color: COLORS.ACCENT,
-      },
+      // notification: {
+      //   title: 'Route Tracking Active',
+      //   text: 'Recording your route in the background...',
+      //   color: COLORS.ACCENT,
+      //   priority: BackgroundGeolocation.NotificationPriority.High,
+      //   channelName: 'Location tracking service',
+      // },
     });
 
     return () => {

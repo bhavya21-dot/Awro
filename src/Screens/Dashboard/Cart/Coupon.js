@@ -22,23 +22,32 @@ const Coupon = () => {
     dispatch(getCouponsRequest());
   }, [dispatch]);
 
+  // ---------------------------------------------------------- Coupon Response --------------------------------------------------------------
+
   useEffect(() => {
-    if (!couponRes) return;
+    const checkCouponResponse = () => {
+      if (!couponRes) return;
 
-    const { status, response } = couponRes;
+      const { status, response } = couponRes;
 
-    if (status === CONSTANTS.RESPONSE.NULL) {
-      setVisible(true);
-    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      //console.log('Coupons: ', response?.data);
-      setCouponsData(response?.data);
-      //console.log('Fetched the data successfully');
-      setVisible(false);
-    } else if (status === CONSTANTS.RESPONSE.FAILED) {
-      console.log('Unable to fetch the coupons: ', response);
-      setVisible(false);
-    }
+      if (status === CONSTANTS.RESPONSE.NULL) {
+        setVisible(true);
+      } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
+        //console.log('Coupons: ', response?.data);
+        setCouponsData(response?.data);
+        //console.log('Fetched the data successfully');
+        setVisible(false);
+      } else if (status === CONSTANTS.RESPONSE.FAILED) {
+        console.log('Unable to fetch the coupons: ', response);
+        setVisible(false);
+      }
+    };
+    checkCouponResponse();
   }, [couponRes]);
+
+  // -------------------------------------------------------- X ------------------------------------------------------------------------------
+
+  // --------------------------------------------------- Apply Coupon -----------------------------------------------------------------------
 
   const onApply = coupon => {
     if (Number(coupon?.discountValue) === 100) return;
@@ -51,6 +60,8 @@ const Coupon = () => {
     // };
     // dispatch(applyCouponRequest(payload));
   };
+
+  // -------------------------------------------------------- X ------------------------------------------------------------------------------
 
   const renderCoupon = useCallback(
     ({ item }) => (
