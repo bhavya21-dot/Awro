@@ -8,7 +8,10 @@
     "cartpay": "Pay To Continue",
     "cancel": "CANCEL",
     "logoutmodal": "LOGOUT",
-    "ok": "OK"
+    "ok": "OK",
+    "stop": "Stop",
+    "start": "Start",
+    "reset": "Reset"
   },
   "labels": {
     "email": "Email ID",
@@ -31,7 +34,9 @@
     "total": "Total",
     "applycoupon": "Apply Coupon",
     "datePicker": "Select Delivery Date",
-    "timePicker": "Select Delivery Time"
+    "timePicker": "Select Delivery Time",
+    "routes": "Routes",
+    "trackingPoints": "Tracking {{points}}..."
   },
   "texts": {
     "free": "Free",

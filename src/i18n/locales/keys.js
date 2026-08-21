@@ -9,6 +9,9 @@ export const i18nKey = {
     CANCEL: 'buttons:cancel',
     LOGOUTMODAL: 'buttons:logoutmodal',
     OK: 'buttons:ok',
+    STOP: 'buttons:stop',
+    START: 'buttons:start',
+    RESET: 'buttons:reset',
   },
   LABELS: {
     EMAIL: 'labels:email',
@@ -32,6 +35,8 @@ export const i18nKey = {
     APPLYCOUPON: 'titles:applycoupon',
     DATEPICKER: 'titles:datePicker',
     TIMEPICKER: 'titles:timePicker',
+    ROUTES: 'titles:routes',
+    TRACKINGPOINTS: 'titles:trackingPoints',
   },
   TEXTS: {
     FREE: 'texts:free',

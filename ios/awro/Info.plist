@@ -32,11 +32,11 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>The app needs to access your location for this</string>
+	<string>Your location is used to display and track your route while you are using the app.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-    <string>Allow the app to access location in background?</string>
+    <string>Your location is used to track your routes even when the app is closed or running in the background.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>Location access allowed?</string>
+    <string>Your location is used to record your routes during activities, even when your phone is locked or running in the background.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIBackgroundModes</key>

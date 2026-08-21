@@ -52,7 +52,7 @@ const Profile = () => {
       dispatch(logout());
       console.log('Success logout', response);
     } else if (status === CONSTANTS.RESPONSE.FAILED) {
-      Alert.alert('Failed to logout');
+      Alert.alert(t(i18nKey.ALERTS.LOGOUTFAIL));
       console.log('Failed logout', response);
       return;
     }

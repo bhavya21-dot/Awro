@@ -1,17 +1,19 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
   FlatList,
-  ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BackgroundGeolocation from 'react-native-background-geolocation';
 import { METRICS, COLORS, Typography } from '../../Config/AppStyling';
+import { useTranslation } from 'react-i18next';
+import { i18nKey } from '../../i18n/locales/keys';
 
 const LiveTracking = () => {
+  const { t } = useTranslation();
   const [tracking, setTracking] = useState(false);
   const [routeCoordinates, setRouteCoordinates] = useState([]);
   const [routes, setRoutes] = useState([]);
@@ -96,32 +98,36 @@ const LiveTracking = () => {
   const disable = !!tracking;
   const stopDisable = !tracking;
 
-  const renderRoutes = ({ item }) => (
-    <View style={styles.routeCard}>
-      <Text style={styles.routeName}>{item.name}</Text>
-      <View style={styles.startEndContainer}>
-        <Text style={styles.startText}>
-          Start: {item.startPoint?.lat.toFixed(6)},{' '}
-          {item.startPoint?.long.toFixed(6)}
-        </Text>
-        <Text style={styles.endText}>
-          End: {item.endPoint?.lat.toFixed(6)}, {item.endPoint?.long.toFixed(6)}
-        </Text>
-      </View>
-
-      <FlatList
-        data={item.coordinates}
-        keyExtractor={(notUsed, index) => `${item.routeId}-coord-${index}`}
-        renderItem={({ item: coord, index }) => (
-          <Text style={styles.coordText}>
-            P{index + 1}: {coord.lat.toFixed(6)}, {coord.long.toFixed(6)}
+  const renderRoutes = useCallback(
+    ({ item }) => (
+      <View style={styles.routeCard}>
+        <Text style={styles.routeName}>{item.name}</Text>
+        <View style={styles.startEndContainer}>
+          <Text style={styles.startText}>
+            Start: {item.startPoint?.lat.toFixed(6)},
+            {item.startPoint?.long.toFixed(6)}
           </Text>
-        )}
-        style={styles.coordsContainer}
-        nestedScrollEnabled
-        showsVerticalScrollIndicator={false}
-      />
-    </View>
+          <Text style={styles.endText}>
+            End: {item.endPoint?.lat.toFixed(6)},
+            {item.endPoint?.long.toFixed(6)}
+          </Text>
+        </View>
+
+        <FlatList
+          data={item.coordinates}
+          keyExtractor={(notUsed, index) => `${item.routeId}-coord-${index}`}
+          renderItem={({ item: coord, index }) => (
+            <Text style={styles.coordText}>
+              P{index + 1}: {coord.lat.toFixed(6)}, {coord.long.toFixed(6)}
+            </Text>
+          )}
+          style={styles.coordsContainer}
+          nestedScrollEnabled
+          showsVerticalScrollIndicator={false}
+        />
+      </View>
+    ),
+    [],
   );
 
   return (
@@ -132,7 +138,11 @@ const LiveTracking = () => {
         disabled={disable}
       >
         <Text style={styles.applyText}>
-          {disable ? `Tracking (${routeCoordinates.length})...` : 'Start'}
+          {disable
+            ? t(i18nKey.TITLES.TRACKINGPOINTS, {
+                points: routeCoordinates.length,
+              })
+            : t(i18nKey.BUTTONS.START)}
         </Text>
       </TouchableOpacity>
 
@@ -141,7 +151,7 @@ const LiveTracking = () => {
         onPress={stop}
         disabled={stopDisable}
       >
-        <Text style={styles.applyText}>Stop</Text>
+        <Text style={styles.applyText}>{t(i18nKey.BUTTONS.STOP)}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
@@ -149,10 +159,10 @@ const LiveTracking = () => {
         onPress={reset}
         disabled={disable}
       >
-        <Text style={styles.applyText}>Reset</Text>
+        <Text style={styles.applyText}>{t(i18nKey.BUTTONS.RESET)}</Text>
       </TouchableOpacity>
 
-      <Text style={styles.title}>Routes</Text>
+      <Text style={styles.title}>{t(i18nKey.TITLES.ROUTES)}</Text>
 
       <FlatList
         data={routes}
