@@ -5,6 +5,7 @@ import TabBarBg from './TabBarBg';
 import { COLORS, METRICS } from '../../Config/AppStyling';
 import { CONSTANTS, ICONS } from '../../Config';
 import { useSelector } from 'react-redux';
+import { navigate } from '../../Helpers/Navigation';
 
 const TAB_ICONS = {
   Home: {
@@ -41,16 +42,18 @@ const BottomBar = ({ state, navigation }) => {
       <TouchableOpacity
         style={styles.centerButtonWrapper}
         activeOpacity={0.85}
-        onPress={() => navigation.navigate('Cart')}
+        onPress={() => navigate(CONSTANTS.NAV.CART)}
       >
         <Image
           source={ICONS.SELECTCART}
           resizeMode="contain"
           style={styles.cartIcon}
         />
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{count}</Text>
-        </View>
+        {count > 0 && (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText}>{count}</Text>
+          </View>
+        )}
       </TouchableOpacity>
 
       <View

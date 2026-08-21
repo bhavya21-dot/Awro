@@ -42,9 +42,13 @@ const Cart = () => {
   const [locationVisible, setLocationVisible] = useState(false);
   const [location, setLocation] = useState([]);
   const [selectedLocation, setSelectedLocation] = useState(null);
-
   const [note, setNote] = useState('');
   const [visible, setVisible] = useState(false);
+  const [showHint, setShowHint] = useState(false);
+
+  const onHintPress = () => {
+    setShowHint(prev => !prev);
+  };
 
   // --------------- Date and Time Functions ---------------
 
@@ -330,6 +334,8 @@ const Cart = () => {
               appliedDiscount={appliedDiscount}
               finalTotal={finalTotal}
               couponData={couponData}
+              onHintPress={onHintPress}
+              showHint={showHint}
             />
           )
         }

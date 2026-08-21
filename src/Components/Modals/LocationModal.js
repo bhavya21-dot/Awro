@@ -7,7 +7,7 @@ import {
   FlatList,
   TouchableWithoutFeedback,
 } from 'react-native';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { SearchBar } from '../Common';
 import { useTranslation } from 'react-i18next';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
@@ -16,6 +16,26 @@ import { CONSTANTS } from '../../Config';
 const LocationModal = ({ visible, data, onClose, onPress }) => {
   const { t } = useTranslation();
   //console.log('Data: ', data);
+
+  const renderAddress = useCallback(
+    ({ item }) => {
+      const addressString = [
+        item?.address,
+        item?.city,
+        item?.state,
+        item?.country,
+        item?.pincode,
+      ].join(', ');
+      return (
+        <TouchableOpacity activeOpacity={0.8} onPress={() => onPress(item)}>
+          <Text style={styles.locationText}>
+            {addressString || CONSTANTS.PLACEHOLDERS.DELIVERYADDRESS}
+          </Text>
+        </TouchableOpacity>
+      );
+    },
+    [onPress],
+  );
 
   return (
     <Modal visible={visible} transparent={true} animationType="fade">
@@ -37,27 +57,7 @@ const LocationModal = ({ visible, data, onClose, onPress }) => {
                   item?.id?.toString() ?? Math.random().toString()
                 }
                 showsVerticalScrollIndicator={false}
-                renderItem={({ item }) => {
-                  const addressString = [
-                    item?.address,
-                    item?.city,
-                    item?.state,
-                    item?.country,
-                    item?.pincode,
-                  ].join(', ');
-
-                  return (
-                    <TouchableOpacity
-                      activeOpacity={0.8}
-                      onPress={() => onPress(item)}
-                    >
-                      <Text style={styles.locationText}>
-                        {addressString ||
-                          CONSTANTS.PLACEHOLDERS.DELIVERYADDRESS}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                }}
+                renderItem={renderAddress}
               />
             </View>
           </View>

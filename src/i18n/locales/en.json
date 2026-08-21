@@ -36,7 +36,8 @@
     "datePicker": "Select Delivery Date",
     "timePicker": "Select Delivery Time",
     "routes": "Routes",
-    "trackingPoints": "Tracking {{points}}..."
+    "trackingPoints": "Tracking {{points}}...",
+    "scheduleDelivery": "Schedule Delivery"
   },
   "texts": {
     "free": "Free",
@@ -93,5 +94,8 @@
     "invalidTime": "Invalid Time Selected",
     "invalidTimeMsg": "Please choose a time at least 20 minutes from now so we have time to prepare your order.",
     "logoutFail": "Something went wrong while logging you out. Please try again."
+  },
+  "hints":{
+    "deliveryHint": "Delivery date must be within the next 5 days. For today, please select a time at least 20 minutes from now."
   }
 }

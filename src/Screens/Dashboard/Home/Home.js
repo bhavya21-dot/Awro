@@ -1,5 +1,5 @@
 import { StyleSheet, Alert, FlatList, Text, View } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader, SectionTabs } from '../../../Components/Common';
 import Item from '../../../Components/RenderItems/Item';
@@ -92,9 +92,12 @@ const Home = () => {
     //dispatch(resetCart());
   }, [cartRes, t]);
 
-  const renderItem = ({ item }) => {
-    return <Item item={item} onAddToCart={() => addToCart(item)} />;
-  };
+  const renderItem = useCallback(
+    ({ item }) => {
+      return <Item item={item} onAddToCart={() => addToCart(item)} />;
+    },
+    [addToCart],
+  );
   return (
     <SafeAreaView style={styles.safe}>
       <AppHeader />

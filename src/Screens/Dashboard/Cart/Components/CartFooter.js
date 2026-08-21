@@ -29,6 +29,8 @@ const CartFooter = ({
   deliveryCharge,
   appliedDiscount,
   finalTotal,
+  onHintPress,
+  showHint,
 }) => {
   return (
     <View>
@@ -65,7 +67,27 @@ const CartFooter = ({
         </View>
       )}
 
-      <Text style={styles.sectionTitle}>{t(i18nKey.TITLES.DATE)}</Text>
+      <View style={styles.deliveryRow}>
+        <Text style={styles.sectionTitle}>
+          {t(i18nKey.TITLES.SCHEDULEDELIVERY)}
+        </Text>
+        <TouchableOpacity onPress={onHintPress}>
+          <Image
+            source={ICONS.INFO}
+            resizeMode="cover"
+            style={styles.infoIcon}
+          />
+        </TouchableOpacity>
+        {showHint && (
+          <TouchableOpacity
+            style={styles.hintBox}
+            onPress={onHintPress}
+            activeOpacity={1}
+          >
+            <Text style={styles.hintText}>{t(i18nKey.HINT.DELIVERY)}</Text>
+          </TouchableOpacity>
+        )}
+      </View>
       <View style={styles.dateTimeRow}>
         <View style={styles.dateCol}>
           <Text style={styles.fieldLabel}>{t(i18nKey.TITLES.DATE)}</Text>
@@ -189,7 +211,6 @@ const styles = StyleSheet.create({
   dateTimeRow: {
     flexDirection: 'row',
     gap: METRICS.s(20),
-    marginBottom: METRICS.s(20),
   },
   dateCol: {
     flex: 1,
@@ -262,5 +283,35 @@ const styles = StyleSheet.create({
   },
   green: {
     color: COLORS.GREEN,
+  },
+  infoIcon: {
+    marginLeft: METRICS.s(5),
+    width: METRICS.s(18),
+    height: METRICS.s(18),
+    borderRadius: METRICS.s(9),
+  },
+  deliveryRow: {
+    flexDirection: 'row',
+  },
+  hintBox: {
+    position: 'absolute',
+    left: 10,
+    top: METRICS.s(-60),
+    width: '80%',
+    backgroundColor: COLORS.BLACK,
+    paddingHorizontal: METRICS.s(10),
+    paddingVertical: METRICS.s(6),
+    borderRadius: 6,
+    shadowColor: COLORS.BLACK,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+    zIndex: 999,
+  },
+  hintText: {
+    color: COLORS.GRAY_350,
+    fontSize: Typography.fontSizes.fs12,
+    fontFamily: Typography.fontFamily.Primary.Medium,
   },
 });

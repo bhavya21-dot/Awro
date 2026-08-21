@@ -1,5 +1,5 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { CouponCard } from '../../../Components/RenderItems';
 import { METRICS } from '../../../Config/AppStyling';
 import { useDispatch, useSelector } from 'react-redux';
@@ -30,9 +30,9 @@ const Coupon = () => {
     if (status === CONSTANTS.RESPONSE.NULL) {
       setVisible(true);
     } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      console.log('Coupons: ', response?.data);
+      //console.log('Coupons: ', response?.data);
       setCouponsData(response?.data);
-      console.log('Fetched the data successfully');
+      //console.log('Fetched the data successfully');
       setVisible(false);
     } else if (status === CONSTANTS.RESPONSE.FAILED) {
       console.log('Unable to fetch the coupons: ', response);
@@ -52,6 +52,18 @@ const Coupon = () => {
     // dispatch(applyCouponRequest(payload));
   };
 
+  const renderCoupon = useCallback(
+    ({ item }) => (
+      <CouponCard
+        item={item}
+        onPress={() => onApply(item)}
+        applied={
+          couponData?.id === item.id || Number(item?.discountValue) === 100
+        }
+      />
+    ),
+    [couponData, onApply],
+  );
   // useEffect(() => {
   //   if (!applyCoupRes) return;
 
@@ -70,16 +82,7 @@ const Coupon = () => {
           )}
           keyExtractor={item => item.id}
           showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => (
-            <CouponCard
-              item={item}
-              onPress={() => onApply(item)}
-              applied={
-                couponData?.id === item.id ||
-                Number(item?.discountValue) === 100
-              }
-            />
-          )}
+          renderItem={renderCoupon}
           contentContainerStyle={styles.list}
         />
       </View>

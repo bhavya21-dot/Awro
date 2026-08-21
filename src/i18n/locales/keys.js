@@ -37,6 +37,7 @@ export const i18nKey = {
     TIMEPICKER: 'titles:timePicker',
     ROUTES: 'titles:routes',
     TRACKINGPOINTS: 'titles:trackingPoints',
+    SCHEDULEDELIVERY: 'titles:scheduleDelivery',
   },
   TEXTS: {
     FREE: 'texts:free',
@@ -93,5 +94,8 @@ export const i18nKey = {
     INVALIDTIME: 'alerts:invalidTime',
     INVALIDTIMEMSG: 'alerts:invalidTimeMsg',
     LOGOUTFAIL: 'alerts:logoutFail',
+  },
+  HINT: {
+    DELIVERY: 'hints:deliveryHint',
   },
 };
