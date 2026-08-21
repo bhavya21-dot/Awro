@@ -20,7 +20,7 @@ const MIN = 1;
 
 const CartItem = ({ item, onQuantityChange }) => {
   const { t } = useTranslation();
-  const foodItem = item?.food_item;
+  const foodItem = item?.food_item ?? item;
   //console.log('Food Item: ', foodItem);
   const [quantity, setQuantity] = useState(Number(item?.itemCount) || 1);
   const itemPrice = Number(foodItem?.price) || 0;

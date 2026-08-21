@@ -219,25 +219,31 @@ const Cart = () => {
     const { status, response } = createOrderRes;
 
     if (status === CONSTANTS.RESPONSE.NULL) {
-    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
+      setVisible(true);
+    }
+    setVisible(false);
+    if (status === CONSTANTS.RESPONSE.SUCCESS) {
       //console.log('Create Order Response: ', response);
       Alert.alert(t(i18nKey.ALERTS.ORDER), t(i18nKey.ALERTS.ORDERTEXT), [
         {
           text: t(i18nKey.BUTTONS.OK),
           style: 'default',
-          onPress: () => goBack(),
+          onPress: () => {
+            dispatch(resetCart());
+            goBack();
+          },
         },
       ]);
-      dispatch(resetCart());
 
       return;
-    } else if (status === CONSTANTS.RESPONSE.FAILED) {
+    }
+    if (status === CONSTANTS.RESPONSE.FAILED) {
       Alert.alert(t(i18nKey.ALERTS.ORDERFAIL), t(i18nKey.ALERTS.ORDERFAILTEXT));
+      setVisible(false);
       console.log('Error while ordering: ', response);
       return;
     }
-    setVisible(false);
-  }, [createOrderRes, dispatch, t]);
+  }, [createOrderRes, dispatch, t, goBack]);
 
   const locationString = selectedLocation
     ? `${selectedLocation.address || ''}, ${selectedLocation.city || ''}, ${

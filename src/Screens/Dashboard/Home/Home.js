@@ -46,11 +46,11 @@ const Home = () => {
     if (status === CONSTANTS.RESPONSE.NULL) {
       setVisible(true);
     } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
+      setVisible(false);
       setProductsArray(response?.data);
     } else if (status === CONSTANTS.RESPONSE.FAILED) {
       console.log('Failed to get home products: ', response);
     }
-    setVisible(false);
   }, [getProductRes]);
 
   const addToCart = item => {
