@@ -18,8 +18,8 @@ const CartFooter = ({
   onCouponRemove,
   dateString,
   timeString,
-  setOpenDatePicker,
-  setOpenTimePicker,
+  onOpenDatePicker,
+  onOpenTimePicker,
   onLocationPress,
   selectedLocation,
   locationString,
@@ -71,7 +71,7 @@ const CartFooter = ({
           <Text style={styles.fieldLabel}>{t(i18nKey.TITLES.DATE)}</Text>
           <TouchableOpacity
             style={styles.fieldValue}
-            onPress={() => setOpenDatePicker(true)}
+            onPress={onOpenDatePicker}
           >
             <Text
               style={[styles.fieldValueText, !dateString && styles.placeholder]}
@@ -86,7 +86,7 @@ const CartFooter = ({
           <Text style={styles.fieldLabel}>{t(i18nKey.TITLES.TIME)}</Text>
           <TouchableOpacity
             style={styles.fieldValue}
-            onPress={() => setOpenTimePicker(true)}
+            onPress={onOpenTimePicker}
           >
             <Text
               style={[styles.fieldValueText, !timeString && styles.placeholder]}
@@ -134,7 +134,7 @@ const CartFooter = ({
           {t(i18nKey.TITLES.DELIVERYCHARGE)}
         </Text>
         <Text style={styles.sectionTitle}>
-          {deliveryCharge == 0
+          {deliveryCharge === 0
             ? t(i18nKey.TEXTS.FREE)
             : `$${deliveryCharge.toFixed(2)}`}
         </Text>
@@ -226,13 +226,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: METRICS.s(4),
     paddingRight: METRICS.s(6),
-  },
-  noteInput: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs13,
-    fontFamily: Typography.fontFamily.Primary.SemiBold,
-    paddingVertical: METRICS.s(4),
-    minHeight: METRICS.s(40),
   },
   summaryRow: {
     flexDirection: 'row',

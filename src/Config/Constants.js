@@ -74,4 +74,7 @@ export const CONSTANTS = {
     PLUS: '+',
     MINUS: '-',
   },
+  MODE: {
+    DATE: 'date',
+  },
 };

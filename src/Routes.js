@@ -67,14 +67,15 @@ const navTheme = {
 const Routes = () => {
   const dispatch = useDispatch();
   const token = useSelector(state => state.auth?.userToken);
-  console.log('User token in Routes: ', token);
+  //console.log('User token in Routes: ', token);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const checkToken = async () => {
       try {
         const savedToken = await reduxStorage.getItem('user-token');
-        if (savedToken && !token) {
+        if (savedToken) {
+          //console.log('Token fetched from Device storage: ', savedToken);
           dispatch(setToken(savedToken));
           GLOBAL.userToken = savedToken;
         }
@@ -85,7 +86,7 @@ const Routes = () => {
       }
     };
     checkToken();
-  }, []);
+  }, [dispatch]);
 
   if (loading) {
     return (

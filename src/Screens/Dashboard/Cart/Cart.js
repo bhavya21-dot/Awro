@@ -44,17 +44,19 @@ const Cart = () => {
   const [selectedLocation, setSelectedLocation] = useState(null);
 
   const [note, setNote] = useState('');
-
-  const [selectedDate, setSelectedDate] = useState(new Date());
-  const [dateString, setDateString] = useState('');
-  const [openDatePicker, setOpenDatePicker] = useState(false);
-
-  const [selectedTime, setSelectedTime] = useState(new Date());
-  const [timeString, setTimeString] = useState('');
-  const [openTimePicker, setOpenTimePicker] = useState(false);
   const [visible, setVisible] = useState(false);
 
   // --------------- Date and Time Functions ---------------
+
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [dateString, setDateString] = useState('');
+
+  const [selectedTime, setSelectedTime] = useState(new Date());
+  const [timeString, setTimeString] = useState('');
+  const [pickerMode, setPickerMode] = useState(CONSTANTS.MODE.DATE);
+  const isDate = pickerMode === CONSTANTS.MODE.DATE;
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+
   const isSameDay = (firstDate, secondDate) =>
     firstDate.toDateString() === secondDate.toDateString();
 
@@ -69,8 +71,8 @@ const Cart = () => {
   const onConfirmTime = time => {
     const minimumTime = getMinimumTime();
 
-    if (time < minimumTime) {
-      setOpenTimePicker(false);
+    if (minimumTime && time < minimumTime) {
+      setIsPickerOpen(false);
       setSelectedTime(minimumTime);
       Alert.alert(
         t(i18nKey.ALERTS.INVALIDTIME),
@@ -78,19 +80,25 @@ const Cart = () => {
         [
           {
             text: t(i18nKey.BUTTONS.OK),
-            onPress: () => setOpenTimePicker(true),
+            onPress: () => setIsPickerOpen(true),
           },
         ],
       );
       return;
     }
-    setOpenTimePicker(false);
+    setIsPickerOpen(false);
     setSelectedTime(time);
     setTimeString(formatTime(time));
   };
 
+  const maximumDate = () => {
+    const maxDate = new Date();
+    maxDate.setDate(maxDate.getDate() + 5);
+    return maxDate;
+  };
+
   const onConfirmDate = date => {
-    setOpenDatePicker(false);
+    setIsPickerOpen(false);
     setSelectedDate(date);
     setDateString(formatDate(date));
     if (isSameDay(date, new Date())) {
@@ -100,6 +108,11 @@ const Cart = () => {
         setTimeString('');
       }
     }
+  };
+
+  const openPicker = mode => {
+    setPickerMode(mode);
+    setIsPickerOpen(true);
   };
 
   const parsePrice = value =>
@@ -243,7 +256,7 @@ const Cart = () => {
       console.log('Error while ordering: ', response);
       return;
     }
-  }, [createOrderRes, dispatch, t, goBack]);
+  }, [createOrderRes, dispatch, t]);
 
   const locationString = selectedLocation
     ? `${selectedLocation.address || ''}, ${selectedLocation.city || ''}, ${
@@ -306,8 +319,8 @@ const Cart = () => {
               dateString={dateString}
               onCouponRemove={onCouponRemove}
               setNote={setNote}
-              setOpenDatePicker={setOpenDatePicker}
-              setOpenTimePicker={setOpenTimePicker}
+              onOpenDatePicker={() => openPicker('date')}
+              onOpenTimePicker={() => openPicker('time')}
               onLocationPress={onLocationPress}
               selectedLocation={selectedLocation}
               locationString={locationString}
@@ -327,28 +340,20 @@ const Cart = () => {
 
       <DatePicker
         modal
-        open={openDatePicker}
-        date={selectedDate}
-        mode="date"
-        title={t(i18nKey.TITLES.DATEPICKER)}
-        minimumDate={new Date(new Date().setHours(0, 0, 0, 0))}
-        onConfirm={date => onConfirmDate(date)}
-        onCancel={() => {
-          setOpenDatePicker(false);
-        }}
-      />
-
-      <DatePicker
-        modal
-        open={openTimePicker}
-        date={selectedTime}
-        mode="time"
-        minimumDate={getMinimumTime()}
-        title={t(i18nKey.TITLES.TIMEPICKER)}
-        onConfirm={time => onConfirmTime(time)}
-        onCancel={() => {
-          setOpenTimePicker(false);
-        }}
+        open={isPickerOpen}
+        date={isDate ? selectedDate : selectedTime}
+        mode={pickerMode}
+        title={
+          isDate ? t(i18nKey.TITLES.DATEPICKER) : t(i18nKey.TITLES.TIMEPICKER)
+        }
+        minimumDate={
+          isDate ? new Date(new Date().setHours(0, 0, 0, 0)) : getMinimumTime()
+        }
+        maximumDate={isDate ? maximumDate() : undefined}
+        onConfirm={value =>
+          isDate ? onConfirmDate(value) : onConfirmTime(value)
+        }
+        onCancel={() => setIsPickerOpen(false)}
       />
 
       {cartLength > 0 && (

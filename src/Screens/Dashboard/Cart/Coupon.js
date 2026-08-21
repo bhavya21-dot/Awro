@@ -36,8 +36,8 @@ const Coupon = () => {
       setVisible(false);
     } else if (status === CONSTANTS.RESPONSE.FAILED) {
       console.log('Unable to fetch the coupons: ', response);
+      setVisible(false);
     }
-    setVisible(false);
   }, [couponRes]);
 
   const onApply = coupon => {
