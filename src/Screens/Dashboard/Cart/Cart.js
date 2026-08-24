@@ -172,7 +172,7 @@ const Cart = () => {
     const { status, response } = getCartRes;
 
     if (status === CONSTANTS.RESPONSE.NULL) {
-      setVisible(true);
+      //setVisible(true);
     } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
       console.log('Cart Items: ', response?.data);
     } else if (status === CONSTANTS.RESPONSE.FAILED) {
@@ -180,10 +180,11 @@ const Cart = () => {
       return;
     }
     setVisible(false);
-  }, [getCartRes, t]);
+  }, [getCartRes]);
 
   const onLocationPress = () => {
     dispatch(getLocationRequest());
+    setLocationVisible(true);
   };
 
   const handleSelectedLocation = loc => {
@@ -199,7 +200,7 @@ const Cart = () => {
       console.log('Location Response: ', response);
 
       if (status === CONSTANTS.RESPONSE.NULL) {
-        setVisible(true);
+        //setVisible(true);
       } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
         setVisible(false);
         setLocation(response?.data);
@@ -211,7 +212,7 @@ const Cart = () => {
       }
     };
     fetchLocationResponse();
-  }, [locationRes, visible]);
+  }, [locationRes]);
 
   const onCloseLocationModal = () => {
     setLocationVisible(false);
