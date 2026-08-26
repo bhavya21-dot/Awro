@@ -61,6 +61,9 @@ export const i18nKey = {
     LOCATION: 'placeholders:location',
     FOOD: 'placeholders:food',
     NODESCRIPTION: 'placeholders:noDescription',
+    ORDERNO: 'placeholders:orderNo',
+    PRODUCTS: 'placeholders:products',
+    PRICE: 'placeholders:price',
   },
   MSG: {
     LOGOUT: 'msg:logout',

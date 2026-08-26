@@ -60,7 +60,10 @@
     "enterpassword": "Enter your password",
     "location": "Select your location",
     "food": "Fruit Salad",
-    "noDescription": "Description Not Available"
+    "noDescription": "Description Not Available",
+    "orderNo": "Order Number",
+    "products": "Products",
+    "price": "price"
   },
   "msg": {
     "logout": "Are you sure you want to logout?",

@@ -2,8 +2,11 @@ import { StyleSheet, Text, View, ImageBackground } from 'react-native';
 import React from 'react';
 import { ICONS } from '../../Config';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
+import { useTranslation } from 'react-i18next';
+import { i18nKey } from '../../i18n/locales/keys';
 
 const OrderCard = ({ item }) => {
+  const { t } = useTranslation();
   const status = item?.orderStatus;
   const orderItem = item?.order_items;
   const foodItem = orderItem[0]?.food_item;
@@ -14,18 +17,20 @@ const OrderCard = ({ item }) => {
         <View style={styles.rowContainer}>
           <View style={styles.topRow}>
             <Text style={styles.orderNumber}>
-              {item.orderNumber ?? 'Order No'}
+              {item.orderNumber ?? t(i18nKey.PLACEHOLDERS.ORDERNO)}
             </Text>
             <Text style={styles.statusText}>{status}</Text>
           </View>
           <View style={styles.middleRow}>
             <Text style={styles.middleText} numberOfLines={1}>
-              {foodItem?.name ?? 'Products'}
+              {foodItem?.name ?? t(i18nKey.PLACEHOLDERS.PRODUCTS)}
             </Text>
           </View>
 
           <View style={styles.middleRow}>
-            <Text style={styles.priceText}>${item.amount ?? 'Price'}</Text>
+            <Text style={styles.priceText}>
+              ${item.amount ?? t(i18nKey.PLACEHOLDERS.PRICE)}
+            </Text>
           </View>
         </View>
       </ImageBackground>

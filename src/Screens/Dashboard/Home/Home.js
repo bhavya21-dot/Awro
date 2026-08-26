@@ -52,6 +52,7 @@ const Home = () => {
         setVisible(false);
         setProductsArray(response?.data);
       } else if (status === CONSTANTS.RESPONSE.FAILED) {
+        setVisible(false);
         console.log('Failed to get home products: ', response);
       }
     };
@@ -99,27 +100,26 @@ const Home = () => {
       console.log('Cart Response: ', response);
 
       if (status === CONSTANTS.RESPONSE.NULL) {
-        setVisible(true);
+        //setVisible(true);
       }
 
       if (status === CONSTANTS.RESPONSE.SUCCESS) {
-        setVisible(false);
         Alert.alert(
           t(i18nKey.ALERTS.ADDEDTOCART),
           t(i18nKey.ALERTS.ADDEDTOCARTMSG),
         );
+        //setVisible(false);
         return;
       } else if (status === CONSTANTS.RESPONSE.FAILED) {
-        setVisible(false);
         Alert.alert(
           t(i18nKey.ALERTS.FAILADDTOCART),
           t(i18nKey.ALERTS.FAILADDTOCARTMSG),
         );
+        //setVisible(false);
         return;
       }
     };
     checkAddToCartResponse();
-    //dispatch(resetCart());
   }, [cartRes]);
 
   // ------------------------------------------------------------ X --------------------------------------------------------------------------

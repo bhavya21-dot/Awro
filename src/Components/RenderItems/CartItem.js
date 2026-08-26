@@ -31,15 +31,15 @@ const CartItem = ({ item, onQuantityChange }) => {
 
   const updateQuantity = useCallback(
     value => {
-      const parsedQuantity = Number(value);
+      const selectedQuantity = Number(value);
 
-      if (!Number.isFinite(parsedQuantity)) {
+      if (!Number.isFinite(selectedQuantity)) {
         return;
       }
 
       const nextQuantity = Math.min(
         MAX,
-        Math.max(MIN, Math.floor(parsedQuantity)),
+        Math.max(MIN, Math.floor(selectedQuantity)),
       );
 
       const newTotal = itemPrice * nextQuantity;

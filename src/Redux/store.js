@@ -11,7 +11,7 @@ const reducers = persistReducer(
     key: 'root',
     storage: reduxStorage,
     timeout: null,
-    whitelist: ['auth'],
+    whitelist: ['auth', 'product'],
   },
   appReducer,
 );

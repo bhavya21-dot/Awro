@@ -16,7 +16,7 @@ const LoaderModal = ({ visible, message }) => {
   return (
     <Modal visible={visible} transparent={true} animationType="fade">
       <TouchableOpacity style={styles.overlay} activeOpacity={1}>
-        <View style={styles.container}>
+        <View style={styles.container} pointerEvents="none">
           <ActivityIndicator size="large" color={COLORS.WHITE} />
           <Text style={styles.message}>
             {message ?? t(i18nKey.MSG.LOADING)}

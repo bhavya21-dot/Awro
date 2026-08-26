@@ -16,7 +16,7 @@ const Order = () => {
 
   useEffect(() => {
     dispatch(getOrdersRequest());
-    console.log('Dispatched');
+    //console.log('Dispatched');
   }, [dispatch]);
 
   useEffect(() => {
@@ -28,16 +28,16 @@ const Order = () => {
       console.log('Order List response: ', response);
 
       if (status === CONSTANTS.RESPONSE.NULL) {
-        //setVisible(true);
+        setVisible(true);
       }
 
       if (status === CONSTANTS.RESPONSE.SUCCESS) {
         const list = response?.data;
         setOrderList(list);
-        //setVisible(false);
+        setVisible(false);
       }
       if (status === CONSTANTS.RESPONSE.FAILED) {
-        //setVisible(false);
+        setVisible(false);
         Alert.alert('Failed to get orders list');
       }
     };
@@ -55,7 +55,7 @@ const Order = () => {
         contentContainerStyle={styles.scroll}
       />
 
-      <LoaderModal visible={visible} />
+      {visible && <LoaderModal visible={visible} />}
     </SafeAreaView>
   );
 };
@@ -65,6 +65,7 @@ export default Order;
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
+    height: '100%',
   },
   scroll: {
     flexGrow: 1,
