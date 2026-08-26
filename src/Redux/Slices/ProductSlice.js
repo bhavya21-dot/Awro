@@ -43,6 +43,7 @@ export const {
   getOrdersFailed,
   getOrdersRequest,
   getOrdersSuccess,
+  resetRes,
 } = productSlice.actions;
 const productReducer = productSlice.reducer;
 export default productReducer;

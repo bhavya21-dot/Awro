@@ -98,13 +98,19 @@ const Home = () => {
       const { status, response } = cartRes;
       console.log('Cart Response: ', response);
 
+      if (status === CONSTANTS.RESPONSE.NULL) {
+        setVisible(true);
+      }
+
       if (status === CONSTANTS.RESPONSE.SUCCESS) {
+        setVisible(false);
         Alert.alert(
           t(i18nKey.ALERTS.ADDEDTOCART),
           t(i18nKey.ALERTS.ADDEDTOCARTMSG),
         );
         return;
       } else if (status === CONSTANTS.RESPONSE.FAILED) {
+        setVisible(false);
         Alert.alert(
           t(i18nKey.ALERTS.FAILADDTOCART),
           t(i18nKey.ALERTS.FAILADDTOCARTMSG),
@@ -114,7 +120,7 @@ const Home = () => {
     };
     checkAddToCartResponse();
     //dispatch(resetCart());
-  }, [cartRes, t]);
+  }, [cartRes]);
 
   // ------------------------------------------------------------ X --------------------------------------------------------------------------
 

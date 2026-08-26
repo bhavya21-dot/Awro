@@ -38,7 +38,7 @@ const productReducer = {
 
     state.cartRes = {
       status: CONSTANTS.RESPONSE.SUCCESS,
-      response,
+      response: response,
     };
 
     const foodId = requestedItem.foodId ?? responseItem.foodId ?? product.id;
@@ -66,7 +66,7 @@ const productReducer = {
       state.cartItems.push({
         ...requestedItem,
         ...responseItem,
-        foodId,
+        foodId: foodId,
         food_item: responseItem.food_item || product,
         price: responseItem.price ?? requestedItem.price ?? product.price,
         quantity: increment,
@@ -200,13 +200,15 @@ const productReducer = {
     state.cartItems = [];
     state.cartId = null;
     state.cartLoaded = false;
-    state.createOrderRes = null;
   },
   createOrderFailed: (state, action) => {
     state.createOrderRes = {
       status: CONSTANTS.RESPONSE.FAILED,
       response: action.payload,
     };
+  },
+  resetRes: state => {
+    state.createOrderRes = null;
   },
 
   // -------------- Get Orders List ---------------

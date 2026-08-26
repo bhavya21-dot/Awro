@@ -16,6 +16,7 @@ export const COLORS = {
   ACCENT: '#b48d26',
   APPLY_BTN: '#c9882a',
   ACCENT_DARK: '#e5a22b38',
+  ACCENT_LIGHT: '#dcaf40',
 
   RED: '#ff3b30',
 

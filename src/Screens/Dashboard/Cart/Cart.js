@@ -13,6 +13,7 @@ import {
   createOrderRequest,
   getCartItemsRequest,
   getLocationRequest,
+  resetRes,
   setCouponData,
   updateCartItemQuantity,
 } from '../../../Redux/Slices/ProductSlice';
@@ -196,7 +197,7 @@ const Cart = () => {
       if (!locationRes) return;
 
       const { status, response } = locationRes;
-      console.log('Location Response: ', response);
+      //console.log('Location Response: ', response);
 
       if (status === CONSTANTS.RESPONSE.NULL) {
         //setVisible(true);
@@ -242,20 +243,22 @@ const Cart = () => {
     if (!createOrderRes) return;
 
     const { status, response } = createOrderRes;
+    console.log('Create Order Response: ', createOrderRes);
 
     if (status === CONSTANTS.RESPONSE.NULL) {
       setVisible(true);
     }
-    setVisible(false);
-    console.log('Status: ', status);
+    console.log('Status:', status);
     if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      //console.log('Create Order Response: ', response);
+      setVisible(false);
+      console.log('Create Order Response: ', response);
       Alert.alert(t(i18nKey.ALERTS.ORDER), t(i18nKey.ALERTS.ORDERTEXT), [
         {
           text: t(i18nKey.BUTTONS.OK),
           style: 'default',
           onPress: () => {
             goBack();
+            dispatch(resetRes());
           },
         },
       ]);
@@ -268,7 +271,7 @@ const Cart = () => {
       console.log('Error while ordering: ', response);
       return;
     }
-  }, [createOrderRes, dispatch, t]);
+  }, [createOrderRes]);
 
   const locationString = selectedLocation
     ? `${selectedLocation.address || ''}, ${selectedLocation.city || ''}, ${

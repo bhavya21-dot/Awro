@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
 
   selectedQuantityOption: {
     borderColor: COLORS.ACCENT,
-    backgroundColor: COLORS.ACCENT_DARK,
+    backgroundColor: COLORS.BLACK_OPAC33,
   },
 
   quantityOptionText: {

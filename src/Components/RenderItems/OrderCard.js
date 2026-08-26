@@ -4,9 +4,10 @@ import { ICONS } from '../../Config';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 
 const OrderCard = ({ item }) => {
+  const status = item?.orderStatus;
   const orderItem = item?.order_items;
   const foodItem = orderItem[0]?.food_item;
-  console.log('Food Item: ', foodItem);
+  //console.log('Food Item: ', foodItem);
   return (
     <View style={styles.cardConatiner}>
       <ImageBackground source={ICONS.ORDERCARD} style={styles.card}>
@@ -15,6 +16,7 @@ const OrderCard = ({ item }) => {
             <Text style={styles.orderNumber}>
               {item.orderNumber ?? 'Order No'}
             </Text>
+            <Text style={styles.statusText}>{status}</Text>
           </View>
           <View style={styles.middleRow}>
             <Text style={styles.middleText} numberOfLines={1}>
@@ -48,12 +50,11 @@ const styles = StyleSheet.create({
   },
   rowContainer: {
     marginLeft: METRICS.s(45),
-    justifyContent: 'space-around',
-    alignItems: 'flex-start',
+    marginRight: METRICS.s(30),
   },
   topRow: {
     flexDirection: 'row',
-    justifyContent: 'flex-start',
+    justifyContent: 'space-between',
     marginTop: METRICS.s(12),
   },
   orderNumber: {
@@ -72,6 +73,11 @@ const styles = StyleSheet.create({
   priceText: {
     color: COLORS.WHITE,
     fontSize: Typography.fontSizes.fs14,
+    fontFamily: Typography.fontFamily.Primary.SemiBold,
+  },
+  statusText: {
+    color: COLORS.ACCENT_LIGHT,
+    fontSize: Typography.fontSizes.fs13,
     fontFamily: Typography.fontFamily.Primary.SemiBold,
   },
 });
