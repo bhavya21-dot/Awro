@@ -53,7 +53,7 @@ const CartFooter = ({
           <Image source={ICONS.PROMO} resizeMode="contain" />
           <Text style={styles.couponText} numberOfLines={2}>
             {t(i18nKey.TEXTS.SAVED, {
-              price: couponData?.discountValue,
+              price: appliedDiscount.toFixed(2),
               title: couponData?.title,
             })}
           </Text>

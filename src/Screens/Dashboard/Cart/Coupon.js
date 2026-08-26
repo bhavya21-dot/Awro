@@ -1,4 +1,4 @@
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CouponCard } from '../../../Components/RenderItems';
 import { METRICS } from '../../../Config/AppStyling';
@@ -91,13 +91,14 @@ const Coupon = () => {
           data={couponsData.filter(
             coupon => Number(coupon?.discountValue) !== 100,
           )}
+          bounces={false}
           keyExtractor={item => item.id}
           showsVerticalScrollIndicator={false}
           renderItem={renderCoupon}
           contentContainerStyle={styles.list}
         />
       </View>
-      <LoaderModal visible={visible} />
+      {visible && <LoaderModal visible={visible} />}
     </>
   );
 };
@@ -109,6 +110,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: METRICS.s(8),
   },
   list: {
-    paddingBottom: METRICS.s(30),
+    paddingBottom: METRICS.s(10),
   },
 });
