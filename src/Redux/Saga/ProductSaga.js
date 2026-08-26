@@ -19,10 +19,19 @@ import {
   getLocationFailed,
   getLocationRequest,
   getLocationSuccess,
+  getOrdersFailed,
+  getOrdersRequest,
+  getOrdersSuccess,
   getProductFailed,
   getProductRequest,
   getProductSuccess,
 } from '../Slices/ProductSlice';
+
+const getErrorPayload = error => ({
+  status: error?.response?.status,
+  response: error?.response?.data,
+  message: error?.message,
+});
 
 const getProductsSaga = function* getProductsWorkerSaga() {
   try {
@@ -39,9 +48,14 @@ const getProductsSaga = function* getProductsWorkerSaga() {
 
 const addToCartSaga = function* addToCartWorkerSaga({ payload }) {
   try {
-    const response = yield call(apiService.addToCart, payload);
+    const response = yield call(apiService.addToCart, payload.request);
     if (response) {
-      yield put(addToCartSuccess(response));
+      yield put(
+        addToCartSuccess({
+          response,
+          product: payload.product,
+        }),
+      );
     } else {
       yield put(addToCartFailed(response));
     }
@@ -59,7 +73,7 @@ const getCartItems = function* getCartItemsWorkerSaga() {
       yield put(getCartItemsFailed(response));
     }
   } catch (error) {
-    yield put(getCartItemsFailed({ message: error?.message }));
+    yield put(getCartItemsFailed(getErrorPayload(error)));
   }
 };
 
@@ -107,11 +121,25 @@ const createOrder = function* createOrderWorkerSaga({ payload }) {
     const response = yield call(apiService.createOrder, payload);
     if (response) {
       yield put(createOrderSuccess(response));
+      yield put(getCartItemsRequest());
     } else {
       yield put(createOrderFailed(response));
     }
   } catch (error) {
     yield put(createOrderFailed({ message: error?.message }));
+  }
+};
+
+const getOrders = function* getOrdersWorkerSaga() {
+  try {
+    const response = yield call(apiService.getOrders);
+    if (response) {
+      yield put(getOrdersSuccess(response));
+    } else {
+      yield put(getOrdersFailed(response));
+    }
+  } catch (error) {
+    yield put(getOrdersFailed({ message: error?.message }));
   }
 };
 
@@ -124,5 +152,6 @@ export function* watchProductSaga() {
     takeEvery(applyCouponRequest.type, applyCoupon),
     takeEvery(getLocationRequest.type, getLocation),
     takeEvery(createOrderRequest.type, createOrder),
+    takeEvery(getOrdersRequest.type, getOrders),
   ]);
 }

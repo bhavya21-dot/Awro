@@ -24,18 +24,24 @@ const productReducer = {
 
   addToCartRequest: (state, action) => {
     state.cartRes = { status: CONSTANTS.RESPONSE.NULL, response: null };
-    state.pendingCartItem = action.payload?.items?.[0] || null;
+    state.pendingCartItem = {
+      requestItem: action.payload?.request?.items?.[0] || null,
+      product: action.payload?.product || null,
+    };
   },
   addToCartSuccess: (state, action) => {
+    const response = action.payload?.response || {};
+    const responseItem = response?.data || {};
+    const pendingItem = state.pendingCartItem || {};
+    const requestedItem = pendingItem.requestItem || {};
+    const product = pendingItem.product || {};
+
     state.cartRes = {
       status: CONSTANTS.RESPONSE.SUCCESS,
-      response: action.payload,
+      response,
     };
 
-    const responseItem = action.payload?.data || {};
-    const requestedItem = state.pendingCartItem || {};
-
-    const foodId = responseItem.foodId ?? requestedItem.foodId;
+    const foodId = requestedItem.foodId ?? responseItem.foodId ?? product.id;
     const increment = Number(requestedItem.itemCount) || 1;
 
     state.pendingCartItem = null;
@@ -61,6 +67,8 @@ const productReducer = {
         ...requestedItem,
         ...responseItem,
         foodId,
+        food_item: responseItem.food_item || product,
+        price: responseItem.price ?? requestedItem.price ?? product.price,
         quantity: increment,
         itemCount: increment,
       });
@@ -72,13 +80,6 @@ const productReducer = {
       response: action.payload,
     };
   },
-  resetCart: state => {
-    state.cartRes = null;
-    state.cartItems = [];
-    state.createOrderRes = null;
-    state.pendingCartItem = null;
-    state.cartLoaded = false;
-  },
 
   // --------------- Get Cart Items ---------------
 
@@ -86,15 +87,29 @@ const productReducer = {
     state.getCartRes = { status: CONSTANTS.RESPONSE.NULL, response: null };
   },
   getCartItemsSuccess: (state, action) => {
-    const cartItems = action.payload?.data?.cart_items || [];
-    console.log('Cart Items in reducer: ', cartItems);
+    const response = action.payload;
+
+    const cartItems =
+      response?.cart_items ||
+      response?.data?.cart_items ||
+      response?.items ||
+      response?.data?.items ||
+      (Array.isArray(response) ? response : []);
 
     state.getCartRes = {
       status: CONSTANTS.RESPONSE.SUCCESS,
-      response: action.payload,
+      response,
     };
+
     state.cartItems = cartItems;
-    state.cartId = cartItems[0]?.cartId || action.payload?.data?.id;
+    state.cartId =
+      response?.cartId ||
+      response?.id ||
+      response?.data?.cartId ||
+      response?.data?.id ||
+      cartItems[0]?.cartId ||
+      null;
+
     state.cartLoaded = true;
   },
   updateCartItemQuantity: (state, action) => {
@@ -182,9 +197,34 @@ const productReducer = {
       status: CONSTANTS.RESPONSE.SUCCESS,
       response: action.payload,
     };
+    state.cartItems = [];
+    state.cartId = null;
+    state.cartLoaded = false;
+    state.createOrderRes = null;
   },
   createOrderFailed: (state, action) => {
     state.createOrderRes = {
+      status: CONSTANTS.RESPONSE.FAILED,
+      response: action.payload,
+    };
+  },
+
+  // -------------- Get Orders List ---------------
+
+  getOrdersRequest: state => {
+    state.getOrderRes = {
+      status: CONSTANTS.RESPONSE.NULL,
+      response: null,
+    };
+  },
+  getOrdersSuccess: (state, action) => {
+    state.getOrderRes = {
+      status: CONSTANTS.RESPONSE.SUCCESS,
+      response: action.payload,
+    };
+  },
+  getOrdersFailed: (state, action) => {
+    state.getOrderRes = {
       status: CONSTANTS.RESPONSE.FAILED,
       response: action.payload,
     };

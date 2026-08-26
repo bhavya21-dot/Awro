@@ -13,7 +13,6 @@ import {
   createOrderRequest,
   getCartItemsRequest,
   getLocationRequest,
-  resetCart,
   setCouponData,
   updateCartItemQuantity,
 } from '../../../Redux/Slices/ProductSlice';
@@ -180,7 +179,7 @@ const Cart = () => {
       return;
     }
     setVisible(false);
-  }, [getCartRes]);
+  }, [getCartRes, t]);
 
   const onLocationPress = () => {
     dispatch(getLocationRequest());
@@ -212,7 +211,7 @@ const Cart = () => {
       }
     };
     fetchLocationResponse();
-  }, [locationRes]);
+  }, [locationRes, t]);
 
   const onCloseLocationModal = () => {
     setLocationVisible(false);
@@ -248,6 +247,7 @@ const Cart = () => {
       setVisible(true);
     }
     setVisible(false);
+    console.log('Status: ', status);
     if (status === CONSTANTS.RESPONSE.SUCCESS) {
       //console.log('Create Order Response: ', response);
       Alert.alert(t(i18nKey.ALERTS.ORDER), t(i18nKey.ALERTS.ORDERTEXT), [
@@ -255,7 +255,6 @@ const Cart = () => {
           text: t(i18nKey.BUTTONS.OK),
           style: 'default',
           onPress: () => {
-            dispatch(resetCart());
             goBack();
           },
         },

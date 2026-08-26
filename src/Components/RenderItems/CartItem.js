@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import React, { memo, useCallback, useEffect, useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -29,7 +29,7 @@ const CartItem = ({ item, onQuantityChange }) => {
     setQuantity(Number(item?.quantity ?? item?.itemCount) || 1);
   }, [item?.quantity, item?.itemCount]);
 
-  const updateQuantity = useMemo(
+  const updateQuantity = useCallback(
     value => {
       const parsedQuantity = Number(value);
 
@@ -55,20 +55,19 @@ const CartItem = ({ item, onQuantityChange }) => {
   };
 
   const renderItem = useCallback(
-    ({ item }) => (
+    ({ item: quantityOption }) => (
       <TouchableOpacity
-        key={item}
         style={[
           styles.quantityOption,
-          quantity === item && styles.selectedQuantityOption,
+          quantity === quantityOption && styles.selectedQuantityOption,
         ]}
         activeOpacity={0.8}
-        onPress={() => updateQuantity(item)}
+        onPress={() => updateQuantity(quantityOption)}
       >
-        <Text style={styles.quantityOptionText}>{item}</Text>
+        <Text style={styles.quantityOptionText}>{quantityOption}</Text>
       </TouchableOpacity>
     ),
-    [quantity],
+    [quantity, updateQuantity],
   );
 
   return (
@@ -124,7 +123,7 @@ const CartItem = ({ item, onQuantityChange }) => {
             extraData={quantity}
             horizontal
             showsHorizontalScrollIndicator={false}
-            keyExtractor={item => item.toString()}
+            keyExtractor={quantityOption => quantityOption.toString()}
             renderItem={renderItem}
           />
         </View>

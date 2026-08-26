@@ -22,6 +22,7 @@ export const ICONS = {
   BACK: require('../Assets/Icons/back.png'),
   LOGOUT: require('../Assets/Icons/logout.png'),
   LOGOUTMODAL: require('../Assets/Icons/logoutmain.png'),
+  ORDERCARD: require('../Assets/Icons/orderCardBack.png'),
 
   TABBARBG: require('../Assets/Icons/bottomTabImage.png'),
   HOME: require('../Assets/Icons/deselectHome.png'),

@@ -77,7 +77,12 @@ const Home = () => {
           },
         ],
       };
-      dispatch(addToCartRequest(payload));
+      dispatch(
+        addToCartRequest({
+          request: payload,
+          product: item,
+        }),
+      );
     },
     [dispatch],
   );

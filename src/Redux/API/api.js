@@ -24,23 +24,23 @@ const apiClient = axios.create({
   },
 });
 
-apiClient.interceptors.request.use(
-  config => {
-    console.log('--- REQUEST SENT BY APP ---');
-    console.log('Headers:', JSON.stringify(config.headers, null, 2));
-    console.log('Body:', JSON.stringify(config.data, null, 2));
+// apiClient.interceptors.request.use(
+//   config => {
+//     console.log('--- REQUEST SENT BY APP ---');
+//     console.log('Headers:', JSON.stringify(config.headers, null, 2));
+//     console.log('Body:', JSON.stringify(config.data, null, 2));
 
-    if (config.data && config.data._parts) {
-      console.log('Form Data is being sent:');
-      config.data._parts.forEach(([key, value]) => {
-        console.log(key, '=>', JSON.stringify(value));
-      });
-    }
+//     if (config.data && config.data._parts) {
+//       console.log('Form Data is being sent:');
+//       config.data._parts.forEach(([key, value]) => {
+//         console.log(key, '=>', JSON.stringify(value));
+//       });
+//     }
 
-    return config;
-  },
-  error => Promise.reject(error),
-);
+//     return config;
+//   },
+//   error => Promise.reject(error),
+// );
 
 let isLoggingOut = false;
 
@@ -65,6 +65,7 @@ export const API = {
   ADDTOCART: '/cart/add-to-cart',
   GETCARTITEMS: '/cart/cart-items-v2',
   GETCOUPONS: '/coupon/list',
+  GETORDERS: '/order/get-orders-v2?type=scheduled&page=1&limit=10',
   APPLYCOUPON: '/coupon/apply',
   GETLOCATION: '/order/locations',
   CREATEORDER: '/order/create-order',
@@ -193,5 +194,18 @@ export const apiService = {
         Authorization: `Bearer ${GLOBAL.userToken}`,
       },
     });
+  },
+  getOrders() {
+    return apiClient
+      .get(API.GETORDERS, {
+        headers: {
+          Authorization: `Bearer ${GLOBAL.userToken}`,
+        },
+      })
+      .then(response => response?.data)
+      .catch(error => {
+        console.log('Error while getting orders: ', error);
+        throw error;
+      });
   },
 };

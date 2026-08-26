@@ -14,6 +14,7 @@ import { BottomBar, BackBtn } from './Components/Common';
 import { Cart, Coupon } from './Screens/Dashboard/Cart';
 import Profile from './Screens/Dashboard/Profile/Profile';
 import Home from './Screens/Dashboard/Home/Home';
+import Order from './Screens/Dashboard/Orders/Order';
 import Placeholder from './Screens/Placeholder';
 import LiveTracking from './Screens/Dashboard/LiveTracking';
 import { ICONS } from './Config';
@@ -40,7 +41,7 @@ const BottomTabs = () => (
     tabBar={props => <BottomBar {...props} />}
   >
     <Tabs.Screen name={CONSTANTS.NAV.HOME} component={Home} />
-    <Tabs.Screen name={CONSTANTS.NAV.ORDERS} component={Placeholder} />
+    <Tabs.Screen name={CONSTANTS.NAV.ORDERS} component={Order} />
     <Tabs.Screen name={CONSTANTS.NAV.CHAT} component={LiveTracking} />
     <Tabs.Screen
       name={CONSTANTS.NAV.PROFILE}
