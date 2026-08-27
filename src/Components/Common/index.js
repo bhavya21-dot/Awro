@@ -8,3 +8,4 @@ export { default as SearchBar } from './SearchBar';
 export { default as BackBtn } from './BackBtn';
 export { default as SectionTabs } from './SectionTabs';
 export { default as CounterBtn } from './CounterBtn';
+export { default as HeaderTab } from './HeaderTab';

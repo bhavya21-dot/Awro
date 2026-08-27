@@ -44,6 +44,8 @@ export const {
   getOrdersRequest,
   getOrdersSuccess,
   resetRes,
+  getCartReset,
+  addToCartReset,
 } = productSlice.actions;
 const productReducer = productSlice.reducer;
 export default productReducer;

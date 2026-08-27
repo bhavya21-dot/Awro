@@ -65,7 +65,7 @@ const LoginScreen = () => {
     const { status, response } = loginRes;
 
     if (!response) return;
-    console.log('Login Response: ', response);
+    //console.log('Login Response: ', response);
 
     if (status === CONSTANTS.RESPONSE.NULL) {
       setVisible(true);
@@ -129,6 +129,7 @@ const LoginScreen = () => {
               <TouchableOpacity
                 style={styles.checkboxContainer}
                 onPress={() => setRememberMe(!rememberMe)}
+                activeOpacity={0.8}
               >
                 <Image
                   source={rememberMe ? ICONS.REMEMBER : ICONS.NOTREMEMBER}
@@ -139,7 +140,7 @@ const LoginScreen = () => {
                 </Text>
               </TouchableOpacity>
 
-              <TouchableOpacity>
+              <TouchableOpacity activeOpacity={0.8}>
                 <Text style={styles.forgotText}>
                   {t(i18nKey.LABELS.FORGOT)}
                 </Text>

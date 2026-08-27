@@ -32,7 +32,7 @@ const Profile = () => {
   const onLogout = () => {
     const payload = {};
     dispatch(logoutRequest(payload));
-    console.log('Dispatched logout');
+    //console.log('Dispatched logout');
   };
 
   // ---------------------------------------------------------- Logout Response --------------------------------------------------------------
@@ -42,19 +42,21 @@ const Profile = () => {
       if (!logoutRes) return;
 
       const { status, response } = logoutRes;
-      console.log('Got the response: ', response);
+      //console.log('Got the response: ', response);
       if (!response) return;
 
       if (status === CONSTANTS.RESPONSE.NULL) {
         setVisible(true);
-      } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
+      }
+      if (status === CONSTANTS.RESPONSE.SUCCESS) {
         setVisible(false);
         reduxStorage.removeItem('user-token');
         GLOBAL.userToken = null;
         setLogoutVisible(false);
         dispatch(logout());
-        console.log('Success logout', response);
-      } else if (status === CONSTANTS.RESPONSE.FAILED) {
+        //console.log('Success logout', response);
+      }
+      if (status === CONSTANTS.RESPONSE.FAILED) {
         setVisible(false);
         Alert.alert(t(i18nKey.ALERTS.LOGOUTFAIL));
         console.log('Failed logout', response);

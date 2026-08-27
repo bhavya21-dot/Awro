@@ -45,6 +45,7 @@ const productReducer = {
     const increment = Number(requestedItem.itemCount) || 1;
 
     state.pendingCartItem = null;
+    state.cartId = response?.data?.cartId;
 
     if (foodId == null) {
       return;
@@ -80,6 +81,9 @@ const productReducer = {
       response: action.payload,
     };
   },
+  addToCartReset: state => {
+    state.cartRes = null;
+  },
 
   // --------------- Get Cart Items ---------------
 
@@ -89,26 +93,15 @@ const productReducer = {
   getCartItemsSuccess: (state, action) => {
     const response = action.payload;
 
-    const cartItems =
-      response?.cart_items ||
-      response?.data?.cart_items ||
-      response?.items ||
-      response?.data?.items ||
-      (Array.isArray(response) ? response : []);
+    const cartItems = response?.data?.cart_items;
 
     state.getCartRes = {
       status: CONSTANTS.RESPONSE.SUCCESS,
-      response,
+      response: response,
     };
 
     state.cartItems = cartItems;
-    state.cartId =
-      response?.cartId ||
-      response?.id ||
-      response?.data?.cartId ||
-      response?.data?.id ||
-      cartItems[0]?.cartId ||
-      null;
+    state.cartId = response?.data?.id || cartItems[0]?.cartId;
 
     state.cartLoaded = true;
   },
@@ -128,6 +121,9 @@ const productReducer = {
       status: CONSTANTS.RESPONSE.FAILED,
       response: action.payload,
     };
+  },
+  getCartReset: state => {
+    state.getCartRes = null;
   },
 
   // --------------- Get Coupons ---------------

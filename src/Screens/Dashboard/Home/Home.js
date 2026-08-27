@@ -6,6 +6,7 @@ import Item from '../../../Components/RenderItems/Item';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   addToCartRequest,
+  addToCartReset,
   getCartItemsRequest,
   getProductRequest,
 } from '../../../Redux/Slices/ProductSlice';
@@ -108,6 +109,7 @@ const Home = () => {
           t(i18nKey.ALERTS.ADDEDTOCART),
           t(i18nKey.ALERTS.ADDEDTOCARTMSG),
         );
+        dispatch(addToCartReset());
         //setVisible(false);
         return;
       } else if (status === CONSTANTS.RESPONSE.FAILED) {
@@ -115,12 +117,13 @@ const Home = () => {
           t(i18nKey.ALERTS.FAILADDTOCART),
           t(i18nKey.ALERTS.FAILADDTOCARTMSG),
         );
+        dispatch(addToCartReset());
         //setVisible(false);
         return;
       }
     };
     checkAddToCartResponse();
-  }, [cartRes]);
+  }, [cartRes, dispatch]);
 
   // ------------------------------------------------------------ X --------------------------------------------------------------------------
 

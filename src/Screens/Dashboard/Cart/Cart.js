@@ -12,6 +12,7 @@ import { formatDate, formatTime } from '../../../Helpers/FormatDateTime';
 import {
   createOrderRequest,
   getCartItemsRequest,
+  getCartReset,
   getLocationRequest,
   resetRes,
   setCouponData,
@@ -25,6 +26,7 @@ import { goBack } from '../../../Helpers/Navigation';
 const Cart = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
+
   const {
     cartItems = [],
     cartLoaded,
@@ -34,8 +36,8 @@ const Cart = () => {
     couponData,
     createOrderRes,
   } = useSelector(state => state.product);
-  //console.log('Coupon Data: ', couponData);
-  //console.log('Cart Items: ', cartItems);
+  //console.log('Cart ID: ', cartId);
+  //console.log('Cart Items in Redux state: ', cartItems);
 
   const [quantity, setQuantity] = useState('');
   const cartLength = cartItems.length;
@@ -46,9 +48,9 @@ const Cart = () => {
   const [visible, setVisible] = useState(false);
   const [showHint, setShowHint] = useState(false);
 
-  const onHintPress = () => {
+  const onHintPress = useCallback(() => {
     setShowHint(prev => !prev);
-  };
+  }, []);
 
   // --------------- Date and Time Functions ---------------
 
@@ -64,13 +66,16 @@ const Cart = () => {
   const isSameDay = (firstDate, secondDate) =>
     firstDate.toDateString() === secondDate.toDateString();
 
-  const getMinimumTime = (date = selectedDate) => {
-    const now = new Date();
-    now.setSeconds(0, 0);
-    const minimumTime = new Date(now.getTime() + 20 * 60 * 1000);
+  const getMinimumTime = useCallback(
+    (date = selectedDate) => {
+      const now = new Date();
+      now.setSeconds(0, 0);
+      const minimumTime = new Date(now.getTime() + 20 * 60 * 1000);
 
-    return isSameDay(date, now) ? minimumTime : undefined;
-  };
+      return isSameDay(date, now) ? minimumTime : undefined;
+    },
+    [selectedDate],
+  );
 
   const onConfirmTime = time => {
     const minimumTime = getMinimumTime();
@@ -114,10 +119,10 @@ const Cart = () => {
     }
   };
 
-  const openPicker = mode => {
+  const openPicker = useCallback(mode => {
     setPickerMode(mode);
     setIsPickerOpen(true);
-  };
+  }, []);
 
   const parsePrice = value =>
     Number(String(value ?? '').replace(/[^0-9.-]/g, '')) || 0;
@@ -126,9 +131,7 @@ const Cart = () => {
     () =>
       cartItems.reduce((sum, item) => {
         const itemQuantity = Number(item?.quantity ?? item?.itemCount) || 1;
-
         const itemPrice = parsePrice(item?.food_item?.price ?? item?.price);
-
         return sum + itemQuantity * itemPrice;
       }, 0),
     [cartItems],
@@ -141,7 +144,7 @@ const Cart = () => {
   const deliveryCharge = total > 100 ? 0 : 2;
   const finalTotal = Math.max(0, total + deliveryCharge - appliedDiscount);
 
-  const applyQuantityToAll = () => {
+  const applyQuantityToAll = useCallback(() => {
     const newQty = Number(quantity) || 0;
 
     if (newQty >= 1000) {
@@ -158,7 +161,7 @@ const Cart = () => {
       );
     });
     Keyboard.dismiss();
-  };
+  }, [cartItems, dispatch, quantity, t]);
 
   useEffect(() => {
     if (!cartLoaded) {
@@ -171,59 +174,61 @@ const Cart = () => {
 
     const { status, response } = getCartRes;
 
-    if (status === CONSTANTS.RESPONSE.NULL) {
-      //setVisible(true);
-    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      console.log('Cart Items: ', response?.data);
-    } else if (status === CONSTANTS.RESPONSE.FAILED) {
+    if (status === CONSTANTS.RESPONSE.SUCCESS) {
+      console.log('Cart Items: ', response);
+    }
+    if (status === CONSTANTS.RESPONSE.FAILED) {
+      if (cartLength < 1) return;
       Alert.alert(t(i18nKey.ALERTS.CART), t(i18nKey.ALERTS.CARTTEXT));
+      dispatch(getCartReset());
       return;
     }
     setVisible(false);
-  }, [getCartRes, t]);
+  }, [getCartRes, dispatch]);
 
-  const onLocationPress = () => {
+  const onLocationPress = useCallback(() => {
     dispatch(getLocationRequest());
     setLocationVisible(true);
-  };
+  }, [dispatch]);
 
-  const handleSelectedLocation = loc => {
+  const handleSelectedLocation = useCallback(loc => {
     setSelectedLocation(loc);
     setLocationVisible(false);
-  };
+  }, []);
 
   useEffect(() => {
-    const fetchLocationResponse = () => {
-      if (!locationRes) return;
+    if (!locationRes) return;
 
-      const { status, response } = locationRes;
-      //console.log('Location Response: ', response);
+    const { status, response } = locationRes;
 
-      if (status === CONSTANTS.RESPONSE.NULL) {
-        //setVisible(true);
-      } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
-        setVisible(false);
-        setLocation(response?.data);
-        //console.log(response?.data);
-      } else if (status === CONSTANTS.RESPONSE.FAILED) {
-        setVisible(false);
-        Alert.alert(t(i18nKey.ALERTS.LOCATION), t(i18nKey.ALERTS.LOCATIONTEXT));
-        return;
-      }
-    };
-    fetchLocationResponse();
-  }, [locationRes, t]);
+    if (status === CONSTANTS.RESPONSE.SUCCESS) {
+      setVisible(false);
+      setLocation(response?.data);
+    } else if (status === CONSTANTS.RESPONSE.FAILED) {
+      setVisible(false);
+      Alert.alert(t(i18nKey.ALERTS.LOCATION), t(i18nKey.ALERTS.LOCATIONTEXT));
+      dispatch(getCartReset());
+    }
+  }, [locationRes, t, dispatch]);
 
-  const onCloseLocationModal = () => {
+  const onCloseLocationModal = useCallback(() => {
     setLocationVisible(false);
-  };
+  }, []);
 
-  const onCouponRemove = () => {
+  const onCouponRemove = useCallback(() => {
     dispatch(setCouponData(null));
-  };
+  }, [dispatch]);
 
-  const handlePayment = () => {
-    if (!dateString || !timeString || !locationString) {
+  const locationString = useMemo(() => {
+    return selectedLocation
+      ? `${selectedLocation.address || ''}, ${selectedLocation.city || ''}, ${
+          selectedLocation.pincode || ''
+        }`
+      : t(i18nKey.PLACEHOLDERS.LOCATION);
+  }, [selectedLocation, t]);
+
+  const handlePayment = useCallback(() => {
+    if (!dateString || !timeString || !selectedLocation) {
       Alert.alert(t(i18nKey.ALERTS.INFO), t(i18nKey.ALERTS.INFOTEXT));
       return;
     }
@@ -237,7 +242,16 @@ const Cart = () => {
       couponId: couponData ? couponData?.id : '',
     };
     dispatch(createOrderRequest(payload));
-  };
+  }, [
+    cartId,
+    couponData,
+    dateString,
+    dispatch,
+    note,
+    selectedLocation,
+    timeString,
+    t,
+  ]);
 
   useEffect(() => {
     if (!createOrderRes) return;
@@ -248,10 +262,8 @@ const Cart = () => {
     if (status === CONSTANTS.RESPONSE.NULL) {
       setVisible(true);
     }
-    console.log('Status:', status);
     if (status === CONSTANTS.RESPONSE.SUCCESS) {
       setVisible(false);
-      console.log('Create Order Response: ', response);
       Alert.alert(t(i18nKey.ALERTS.ORDER), t(i18nKey.ALERTS.ORDERTEXT), [
         {
           text: t(i18nKey.BUTTONS.OK),
@@ -262,22 +274,16 @@ const Cart = () => {
           },
         },
       ]);
-
       return;
     }
     if (status === CONSTANTS.RESPONSE.FAILED) {
-      Alert.alert(t(i18nKey.ALERTS.ORDERFAIL), t(i18nKey.ALERTS.ORDERFAILTEXT));
       setVisible(false);
+      Alert.alert(t(i18nKey.ALERTS.ORDERFAIL), t(i18nKey.ALERTS.ORDERFAILTEXT));
       console.log('Error while ordering: ', response);
+      dispatch(resetRes());
       return;
     }
-  }, [createOrderRes]);
-
-  const locationString = selectedLocation
-    ? `${selectedLocation.address || ''}, ${selectedLocation.city || ''}, ${
-        selectedLocation.pincode || ''
-      }`
-    : t(i18nKey.PLACEHOLDERS.LOCATION);
+  }, [createOrderRes, dispatch, t]);
 
   const handleQuantityChange = useCallback(
     (item, newQty) => {
@@ -295,9 +301,7 @@ const Cart = () => {
     ({ item }) => (
       <CartItem
         item={item}
-        onQuantityChange={(newQty, itemTotal) =>
-          handleQuantityChange(item, newQty, itemTotal)
-        }
+        onQuantityChange={newQty => handleQuantityChange(item, newQty)}
       />
     ),
     [handleQuantityChange],
@@ -387,7 +391,7 @@ const Cart = () => {
         visible={locationVisible}
         onClose={onCloseLocationModal}
         data={location}
-        onPress={item => handleSelectedLocation(item)}
+        onPress={handleSelectedLocation}
       />
     </View>
   );
@@ -402,144 +406,8 @@ const styles = StyleSheet.create({
   scroll: {
     flexGrow: 1,
     paddingHorizontal: METRICS.s(16),
-    paddingBottom: METRICS.s(100),
+    paddingBottom: METRICS.s(120),
     alignItems: 'stretch',
-  },
-  cartList: {
-    width: '100%',
-    alignSelf: 'stretch',
-  },
-  itemsList: {
-    flexGrow: 1,
-    width: '100%',
-    marginBottom: METRICS.s(8),
-  },
-  sectionLabel: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs11,
-    fontFamily: Typography.fontFamily.Primary.SemiBold,
-    letterSpacing: 0.5,
-    marginTop: METRICS.s(12),
-    marginBottom: METRICS.s(8),
-  },
-  quantityRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: METRICS.s(16),
-    gap: METRICS.s(10),
-  },
-  quantityInput: {
-    flex: 1,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.WHITE,
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs14,
-    fontFamily: Typography.fontFamily.Primary.SemiBold,
-    paddingVertical: METRICS.s(6),
-  },
-  applyBtn: {
-    overflow: 'hidden',
-    backgroundColor: COLORS.APPLY_BTN,
-    paddingHorizontal: METRICS.s(20),
-    paddingVertical: METRICS.s(8),
-    borderRadius: METRICS.ms(20),
-    shadowColor: COLORS.SHADOW,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: METRICS.s(8),
-    shadowOpacity: 0.6,
-    borderColor: COLORS.BLACK,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  applyText: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs12,
-    fontFamily: Typography.fontFamily.Primary.Medium,
-  },
-  couponRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: METRICS.s(10),
-  },
-  couponText: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs14,
-    fontFamily: Typography.fontFamily.Primary.SemiBold,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: COLORS.WHITE_OPAC26,
-    marginBottom: METRICS.s(16),
-  },
-  sectionTitle: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs14,
-    fontFamily: Typography.fontFamily.Primary.SemiBold,
-    marginBottom: METRICS.s(16),
-  },
-  dateTimeRow: {
-    flexDirection: 'row',
-    gap: METRICS.s(20),
-    marginBottom: METRICS.s(20),
-  },
-  dateCol: {
-    flex: 1,
-  },
-  timeCol: {
-    flex: 1,
-  },
-  fieldLabel: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs14,
-    fontFamily: Typography.fontFamily.SemiBold,
-    marginBottom: METRICS.s(6),
-  },
-  fieldValue: {
-    paddingVertical: METRICS.s(4),
-  },
-  fieldValueText: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs14,
-    fontFamily: Typography.fontFamily.Primary.SemiBold,
-  },
-  placeholder: {
-    color: COLORS.GRAY_350,
-  },
-  fieldUnderline: {
-    height: 1,
-    backgroundColor: COLORS.WHITE_OPAC40,
-    marginTop: METRICS.s(6),
-    marginBottom: METRICS.s(16),
-  },
-  locationRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: METRICS.s(4),
-    paddingRight: METRICS.s(6),
-  },
-  noteInput: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs13,
-    fontFamily: Typography.fontFamily.Primary.SemiBold,
-    paddingVertical: METRICS.s(4),
-    minHeight: METRICS.s(40),
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  total: {
-    fontSize: Typography.fontSizes.fs16,
-  },
-  totalRow: {
-    marginTop: METRICS.s(10),
-  },
-  applyButton: {
-    borderWidth: 1,
-    borderColor: COLORS.ACCENT,
-    borderRadius: 6,
-    paddingVertical: METRICS.s(3),
-    paddingHorizontal: METRICS.s(16),
   },
   cartpay: {
     position: 'absolute',

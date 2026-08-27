@@ -2,6 +2,7 @@ import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { METRICS } from '../../../Config/AppStyling';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { HeaderTab } from '../../../Components/Common';
 import { OrderCard } from '../../../Components/RenderItems';
 import { useDispatch, useSelector } from 'react-redux';
 import { getOrdersRequest } from '../../../Redux/Slices/ProductSlice';
@@ -13,6 +14,7 @@ const Order = () => {
   const { getOrderRes } = useSelector(state => state.product);
   const [orderList, setOrderList] = useState([]);
   const [visible, setVisible] = useState(false);
+  const [activeTab, setActiveTab] = useState('Current');
 
   useEffect(() => {
     dispatch(getOrdersRequest());
@@ -25,7 +27,7 @@ const Order = () => {
 
       const { status, response } = getOrderRes;
 
-      console.log('Order List response: ', response);
+      //console.log('Order List response: ', response);
 
       if (status === CONSTANTS.RESPONSE.NULL) {
         setVisible(true);
@@ -47,6 +49,7 @@ const Order = () => {
   const renderOrders = ({ item }) => <OrderCard item={item} />;
   return (
     <SafeAreaView style={styles.safe}>
+      <HeaderTab activeTab={activeTab} setActiveTab={setActiveTab} />
       <FlatList
         data={orderList}
         keyExtractor={item => item.id}
@@ -71,6 +74,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: METRICS.s(16),
     paddingBottom: METRICS.s(100),
+    paddingTop: METRICS.s(20),
     alignItems: 'stretch',
   },
 });
