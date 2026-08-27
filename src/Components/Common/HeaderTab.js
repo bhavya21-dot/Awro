@@ -1,9 +1,13 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
+import { useTranslation } from 'react-i18next';
+import { i18nKey } from '../../i18n/locales/keys';
 
-const TABS = ['Current', 'Partner\nMarketplace', 'Past'];
+const TABS = [i18nKey.TABS.CURRENT, i18nKey.TABS.MARKET, i18nKey.TABS.PAST];
 
 const HeaderTab = ({ activeTab, setActiveTab }) => {
+  const { t } = useTranslation();
+  console.log('TABS: ', TABS);
   return (
     <View style={styles.container}>
       {TABS.map(tab => {
@@ -17,7 +21,7 @@ const HeaderTab = ({ activeTab, setActiveTab }) => {
           >
             <View style={styles.tabContent}>
               <Text style={[styles.tabText, isActive && styles.activeTabText]}>
-                {tab}
+                {t(tab)}
               </Text>
 
               {isActive && <View style={styles.activeIndicator} />}
@@ -38,7 +42,7 @@ const styles = StyleSheet.create({
     height: METRICS.s(60),
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: METRICS.s(20),
+    paddingHorizontal: METRICS.s(26),
     borderBottomColor: COLORS.WHITE,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },

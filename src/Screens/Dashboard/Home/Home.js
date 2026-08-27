@@ -1,7 +1,7 @@
 import { StyleSheet, Alert, FlatList, Text, View } from 'react-native';
 import React, { useCallback, useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { AppHeader, SectionTabs } from '../../../Components/Common';
+import { AppHeader, Refresher, SectionTabs } from '../../../Components/Common';
 import Item from '../../../Components/RenderItems/Item';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -27,10 +27,16 @@ const Home = () => {
   const [visible, setVisible] = useState(false);
   //console.log(productsArray);
   const [activeTab, setActiveTab] = useState(t(i18nKey.TABS.CURRENT));
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     dispatch(getProductRequest());
   }, [dispatch]);
+
+  const handleRefresh = () => {
+    setRefreshing(true);
+    dispatch(getProductRequest());
+  };
 
   useEffect(() => {
     if (!cartLoaded) {
@@ -48,12 +54,18 @@ const Home = () => {
       //console.log('Response on Home: ', response);
 
       if (status === CONSTANTS.RESPONSE.NULL) {
-        setVisible(true);
-      } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
+        if (!refreshing) {
+          setVisible(true);
+        }
+      }
+      if (status === CONSTANTS.RESPONSE.SUCCESS) {
         setVisible(false);
+        setRefreshing(false);
         setProductsArray(response?.data);
-      } else if (status === CONSTANTS.RESPONSE.FAILED) {
+      }
+      if (status === CONSTANTS.RESPONSE.FAILED) {
         setVisible(false);
+        setRefreshing(false);
         console.log('Failed to get home products: ', response);
       }
     };
@@ -156,6 +168,9 @@ const Home = () => {
         showsVerticalScrollIndicator={false}
         renderItem={renderItem}
         keyExtractor={item => item.id}
+        refreshControl={
+          <Refresher refreshing={refreshing} onRefresh={handleRefresh} />
+        }
       />
 
       <LoaderModal visible={visible} />

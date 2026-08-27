@@ -73,7 +73,9 @@
   },
   "tabs":{
     "current": "Current",
-    "partner": "Partner Marketplace"
+    "partner": "Partner Marketplace",
+    "partnerMarket": "Partner\nMarketplace",
+    "past": "Past"
   },
   "alerts":{
     "highQty": "High Quantity Selected",

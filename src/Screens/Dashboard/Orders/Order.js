@@ -1,25 +1,35 @@
-import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, StyleSheet } from 'react-native';
 import React, { useEffect, useState } from 'react';
-import { METRICS } from '../../../Config/AppStyling';
+import { COLORS, METRICS } from '../../../Config/AppStyling';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { HeaderTab } from '../../../Components/Common';
+import { HeaderTab, Refresher } from '../../../Components/Common';
 import { OrderCard } from '../../../Components/RenderItems';
 import { useDispatch, useSelector } from 'react-redux';
 import { getOrdersRequest } from '../../../Redux/Slices/ProductSlice';
 import { CONSTANTS } from '../../../Config';
 import { LoaderModal } from '../../../Components/Modals';
+import { useTranslation } from 'react-i18next';
+import { i18nKey } from '../../../i18n/locales/keys';
 
 const Order = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { getOrderRes } = useSelector(state => state.product);
   const [orderList, setOrderList] = useState([]);
   const [visible, setVisible] = useState(false);
-  const [activeTab, setActiveTab] = useState('Current');
+  const [refreshing, setRefreshing] = useState(false);
+  const [activeTab, setActiveTab] = useState(t(i18nKey.TABS.CURRENT));
+  console.log('Active tab: ', activeTab);
 
   useEffect(() => {
     dispatch(getOrdersRequest());
     //console.log('Dispatched');
   }, [dispatch]);
+
+  const handleRefresh = () => {
+    setRefreshing(true);
+    dispatch(getOrdersRequest());
+  };
 
   useEffect(() => {
     const fetchOrdersList = () => {
@@ -30,21 +40,25 @@ const Order = () => {
       //console.log('Order List response: ', response);
 
       if (status === CONSTANTS.RESPONSE.NULL) {
-        setVisible(true);
+        if (!refreshing) {
+          setVisible(true);
+        }
       }
 
       if (status === CONSTANTS.RESPONSE.SUCCESS) {
         const list = response?.data;
         setOrderList(list);
         setVisible(false);
+        setRefreshing(false);
       }
       if (status === CONSTANTS.RESPONSE.FAILED) {
         setVisible(false);
+        setRefreshing(false);
         Alert.alert('Failed to get orders list');
       }
     };
     fetchOrdersList();
-  }, [getOrderRes]);
+  }, [getOrderRes, refreshing]);
 
   const renderOrders = ({ item }) => <OrderCard item={item} />;
   return (
@@ -56,6 +70,11 @@ const Order = () => {
         showsVerticalScrollIndicator={false}
         renderItem={renderOrders}
         contentContainerStyle={styles.scroll}
+        refreshing={refreshing}
+        onRefresh={handleRefresh}
+        refreshControl={
+          <Refresher refreshing={refreshing} onRefresh={handleRefresh} />
+        }
       />
 
       {visible && <LoaderModal visible={visible} />}

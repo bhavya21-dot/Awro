@@ -65,7 +65,7 @@ export const API = {
   ADDTOCART: '/cart/add-to-cart-v2',
   GETCARTITEMS: '/cart/cart-items-v2',
   GETCOUPONS: '/coupon/list',
-  GETORDERS: '/order/get-orders-v2?type=current&page=1&limit=10',
+  GETORDERS: '/order/get-orders-v2',
   APPLYCOUPON: '/coupon/apply',
   GETLOCATION: '/order/locations',
   CREATEORDER: '/order/create-order',
@@ -200,6 +200,11 @@ export const apiService = {
       .get(API.GETORDERS, {
         headers: {
           Authorization: `Bearer ${GLOBAL.userToken}`,
+        },
+        params: {
+          type: 'current',
+          page: 1,
+          limit: 10,
         },
       })
       .then(response => response?.data)

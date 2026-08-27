@@ -74,6 +74,8 @@ export const i18nKey = {
   TABS: {
     CURRENT: 'tabs:current',
     MARKETPLACE: 'tabs:partner',
+    MARKET: 'tabs:partnerMarket',
+    PAST: 'tabs:past',
   },
   ALERTS: {
     QTY: 'alerts:highQty',
