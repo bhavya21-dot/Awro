@@ -10,6 +10,7 @@ import {
 import { goBack } from '../../../Helpers/Navigation';
 import { LoaderModal } from '../../../Components/Modals';
 import { CONSTANTS } from '../../../Config';
+import { FlashList } from '@shopify/flash-list';
 
 const Coupon = () => {
   const dispatch = useDispatch();
@@ -18,6 +19,9 @@ const Coupon = () => {
   );
   const [couponsData, setCouponsData] = useState([]);
   const [visible, setVisible] = useState(false);
+  const data = couponsData.filter(
+    coupon => Number(coupon?.discountValue) !== 100,
+  );
   useEffect(() => {
     dispatch(getCouponsRequest());
   }, [dispatch]);
@@ -87,10 +91,8 @@ const Coupon = () => {
   return (
     <>
       <View style={styles.container}>
-        <FlatList
-          data={couponsData.filter(
-            coupon => Number(coupon?.discountValue) !== 100,
-          )}
+        <FlashList
+          data={data}
           bounces={false}
           keyExtractor={item => item.id}
           showsVerticalScrollIndicator={false}
@@ -107,6 +109,7 @@ export default Coupon;
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
     paddingHorizontal: METRICS.s(8),
   },
   list: {

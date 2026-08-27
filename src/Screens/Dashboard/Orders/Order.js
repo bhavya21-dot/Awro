@@ -10,6 +10,7 @@ import { CONSTANTS } from '../../../Config';
 import { LoaderModal } from '../../../Components/Modals';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../../i18n/locales/keys';
+import { FlashList } from '@shopify/flash-list';
 
 const Order = () => {
   const { t } = useTranslation();
@@ -19,7 +20,7 @@ const Order = () => {
   const [visible, setVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState(t(i18nKey.TABS.CURRENT));
-  console.log('Active tab: ', activeTab);
+  //console.log('Active tab: ', activeTab);
 
   useEffect(() => {
     dispatch(getOrdersRequest());
@@ -64,14 +65,12 @@ const Order = () => {
   return (
     <SafeAreaView style={styles.safe}>
       <HeaderTab activeTab={activeTab} setActiveTab={setActiveTab} />
-      <FlatList
+      <FlashList
         data={orderList}
         keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
         renderItem={renderOrders}
         contentContainerStyle={styles.scroll}
-        refreshing={refreshing}
-        onRefresh={handleRefresh}
         refreshControl={
           <Refresher refreshing={refreshing} onRefresh={handleRefresh} />
         }

@@ -21,5 +21,3 @@ const Refresher = ({
 };
 
 export default Refresher;
-
-const styles = StyleSheet.create({});

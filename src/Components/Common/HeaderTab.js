@@ -7,7 +7,7 @@ const TABS = [i18nKey.TABS.CURRENT, i18nKey.TABS.MARKET, i18nKey.TABS.PAST];
 
 const HeaderTab = ({ activeTab, setActiveTab }) => {
   const { t } = useTranslation();
-  console.log('TABS: ', TABS);
+  //console.log('TABS: ', TABS);
   return (
     <View style={styles.container}>
       {TABS.map(tab => {

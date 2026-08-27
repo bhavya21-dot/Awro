@@ -4,7 +4,6 @@ import {
   View,
   Modal,
   TouchableOpacity,
-  FlatList,
   TouchableWithoutFeedback,
 } from 'react-native';
 import React, { useCallback } from 'react';
@@ -12,6 +11,7 @@ import { SearchBar } from '../Common';
 import { useTranslation } from 'react-i18next';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import { CONSTANTS } from '../../Config';
+import { FlashList } from '@shopify/flash-list';
 
 const LocationModal = ({ visible, data, onClose, onPress }) => {
   const { t } = useTranslation();
@@ -51,11 +51,9 @@ const LocationModal = ({ visible, data, onClose, onPress }) => {
             </View>
 
             <View style={styles.addresses}>
-              <FlatList
+              <FlashList
                 data={data}
-                keyExtractor={item =>
-                  item?.id?.toString() ?? Math.random().toString()
-                }
+                keyExtractor={item => item?.id}
                 showsVerticalScrollIndicator={false}
                 renderItem={renderAddress}
               />

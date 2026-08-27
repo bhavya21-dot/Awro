@@ -1,4 +1,5 @@
 import { StyleSheet, Alert, FlatList, Text, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import React, { useCallback, useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppHeader, Refresher, SectionTabs } from '../../../Components/Common';
@@ -163,7 +164,6 @@ const Home = () => {
       <FlatList
         contentContainerStyle={styles.list}
         data={productsArray}
-        columnWrapperStyle={styles.row}
         numColumns={2}
         showsVerticalScrollIndicator={false}
         renderItem={renderItem}
@@ -172,6 +172,19 @@ const Home = () => {
           <Refresher refreshing={refreshing} onRefresh={handleRefresh} />
         }
       />
+      {/* <View style={{ flex: 1 }}>
+        <FlashList
+          contentContainerStyle={styles.list}
+          data={productsArray}
+          numColumns={2}
+          showsVerticalScrollIndicator={false}
+          renderItem={renderItem}
+          keyExtractor={item => item.id}
+          refreshControl={
+            <Refresher refreshing={refreshing} onRefresh={handleRefresh} />
+          }
+        />
+      </View> */}
 
       <LoaderModal visible={visible} />
     </SafeAreaView>

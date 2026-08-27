@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, StyleSheet, Alert, Keyboard } from 'react-native';
-import { KeyboardAwareFlatList } from 'react-native-keyboard-aware-scroll-view';
+import {
+  KeyboardAwareFlatList,
+  KeyboardAwareScrollView,
+} from 'react-native-keyboard-aware-scroll-view';
 import DatePicker from 'react-native-date-picker';
 import { COLORS, METRICS, Typography } from '../../../Config/AppStyling';
 import CartItem from '../../../Components/RenderItems/CartItem';
@@ -22,6 +25,7 @@ import { Button } from '../../../Components/Common';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../../i18n/locales/keys';
 import { goBack } from '../../../Helpers/Navigation';
+import { FlashList } from '@shopify/flash-list';
 
 const Cart = () => {
   const { t } = useTranslation();
@@ -309,53 +313,58 @@ const Cart = () => {
 
   return (
     <View style={styles.container}>
-      <KeyboardAwareFlatList
+      <KeyboardAwareScrollView
+        contentContainerStyle={styles.keyboardScroll}
+        showsVerticalScrollIndicator={false}
         extraHeight={METRICS.s(120)}
         extraScrollHeight={METRICS.s(60)}
-        bounces={cartLength > 0}
-        data={cartItems}
-        keyExtractor={(item, index) => item?.id ?? `cart-item-${index}`}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
-        style={styles.container}
-        ListHeaderComponent={
-          cartLength > 0 && (
-            <CartHeader
-              quantity={quantity}
-              setQuantity={setQuantity}
-              onApply={applyQuantityToAll}
-              t={t}
-            />
-          )
-        }
-        renderItem={renderCartItem}
-        ListFooterComponent={
-          cartLength > 0 && (
-            <CartFooter
-              t={t}
-              timeString={timeString}
-              dateString={dateString}
-              onCouponRemove={onCouponRemove}
-              setNote={setNote}
-              onOpenDatePicker={() => openPicker('date')}
-              onOpenTimePicker={() => openPicker('time')}
-              onLocationPress={onLocationPress}
-              selectedLocation={selectedLocation}
-              locationString={locationString}
-              note={note}
-              total={total}
-              deliveryCharge={deliveryCharge}
-              appliedDiscount={appliedDiscount}
-              finalTotal={finalTotal}
-              couponData={couponData}
-              onHintPress={onHintPress}
-              showHint={showHint}
-            />
-          )
-        }
-        ListEmptyComponent={<Empty />}
-      />
+        bounces={cartLength > 0}
+      >
+        <FlashList
+          data={cartItems}
+          keyExtractor={(item, index) => item?.id ?? `cart-item-${index}`}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          ListHeaderComponent={
+            cartLength > 0 && (
+              <CartHeader
+                quantity={quantity}
+                setQuantity={setQuantity}
+                onApply={applyQuantityToAll}
+                t={t}
+              />
+            )
+          }
+          renderItem={renderCartItem}
+          ListFooterComponent={
+            cartLength > 0 && (
+              <CartFooter
+                t={t}
+                timeString={timeString}
+                dateString={dateString}
+                onCouponRemove={onCouponRemove}
+                setNote={setNote}
+                onOpenDatePicker={() => openPicker('date')}
+                onOpenTimePicker={() => openPicker('time')}
+                onLocationPress={onLocationPress}
+                selectedLocation={selectedLocation}
+                locationString={locationString}
+                note={note}
+                total={total}
+                deliveryCharge={deliveryCharge}
+                appliedDiscount={appliedDiscount}
+                finalTotal={finalTotal}
+                couponData={couponData}
+                onHintPress={onHintPress}
+                showHint={showHint}
+              />
+            )
+          }
+          ListEmptyComponent={<Empty />}
+        />
+      </KeyboardAwareScrollView>
 
       <LoaderModal visible={visible} />
 
@@ -402,6 +411,9 @@ export default Cart;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  keyboardScroll: {
+    flexGrow: 1,
   },
   scroll: {
     flexGrow: 1,

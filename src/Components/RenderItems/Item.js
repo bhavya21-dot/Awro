@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   cardBg: {
     position: 'absolute',
     top: METRICS.s(53),
-    left: -10,
+    left: -9,
     width: '111%',
     height: METRICS.s(170),
   },

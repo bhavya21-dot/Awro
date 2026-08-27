@@ -13,6 +13,7 @@ import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import { i18nKey } from '../../i18n/locales/keys';
 import { useTranslation } from 'react-i18next';
 import { CounterBtn } from '../Common';
+import { FlashList } from '@shopify/flash-list';
 
 const QUANTITIES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 55, 60];
 const MAX = 999;
@@ -117,13 +118,14 @@ const CartItem = ({ item, onQuantityChange }) => {
         <Text style={styles.quantityLabel}>{t(i18nKey.TEXTS.QUANTITIES)}</Text>
 
         <View style={styles.listContainer}>
-          <FlatList
+          <FlashList
             contentContainerStyle={styles.quantityOptions}
             data={QUANTITIES}
             extraData={quantity}
-            horizontal
+            horizontal={true}
             showsHorizontalScrollIndicator={false}
-            keyExtractor={quantityOption => quantityOption.toString()}
+            keyExtractor={item => item.toString()}
+            ItemSeparatorComponent={() => <View style={styles.space} />}
             renderItem={renderItem}
           />
         </View>
@@ -248,7 +250,6 @@ const styles = StyleSheet.create({
 
   quantityOptions: {
     flexDirection: 'row',
-    gap: METRICS.s(4),
     //paddingHorizontal: METRICS.s(18),
   },
 
@@ -275,5 +276,8 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     paddingHorizontal: METRICS.s(28),
+  },
+  space: {
+    width: METRICS.s(4),
   },
 });
