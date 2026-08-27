@@ -6,6 +6,7 @@ export const initialState = {
   products: [],
   cartItems: [],
   cartLoaded: false,
+  isPast: false,
 };
 
 const productSlice = createSlice({

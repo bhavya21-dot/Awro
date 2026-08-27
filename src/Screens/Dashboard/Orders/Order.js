@@ -1,6 +1,7 @@
-import { Alert, FlatList, StyleSheet } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import React, { useEffect, useState } from 'react';
-import { COLORS, METRICS } from '../../../Config/AppStyling';
+import { METRICS } from '../../../Config/AppStyling';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { HeaderTab, Refresher } from '../../../Components/Common';
 import { OrderCard } from '../../../Components/RenderItems';
@@ -10,8 +11,6 @@ import { CONSTANTS } from '../../../Config';
 import { LoaderModal } from '../../../Components/Modals';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../../i18n/locales/keys';
-import { FlashList } from '@shopify/flash-list';
-
 const Order = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();

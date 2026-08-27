@@ -6,14 +6,13 @@ import {
   Image,
   TouchableOpacity,
   TextInput,
-  FlatList,
 } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { ICONS } from '../../Config';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import { i18nKey } from '../../i18n/locales/keys';
 import { useTranslation } from 'react-i18next';
 import { CounterBtn } from '../Common';
-import { FlashList } from '@shopify/flash-list';
 
 const QUANTITIES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 55, 60];
 const MAX = 999;

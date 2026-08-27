@@ -1,4 +1,4 @@
-import { RefreshControl, StyleSheet } from 'react-native';
+import { RefreshControl } from 'react-native';
 import React from 'react';
 import { COLORS } from '../../Config/AppStyling';
 

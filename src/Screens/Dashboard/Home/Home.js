@@ -111,7 +111,7 @@ const Home = () => {
       if (!cartRes) return;
 
       const { status, response } = cartRes;
-      console.log('Cart Response: ', response);
+      //console.log('Cart Response: ', response);
 
       if (status === CONSTANTS.RESPONSE.NULL) {
         //setVisible(true);

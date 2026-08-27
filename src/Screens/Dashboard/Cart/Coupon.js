@@ -1,4 +1,5 @@
-import { FlatList, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import React, { useCallback, useEffect, useState } from 'react';
 import { CouponCard } from '../../../Components/RenderItems';
 import { METRICS } from '../../../Config/AppStyling';
@@ -10,7 +11,6 @@ import {
 import { goBack } from '../../../Helpers/Navigation';
 import { LoaderModal } from '../../../Components/Modals';
 import { CONSTANTS } from '../../../Config';
-import { FlashList } from '@shopify/flash-list';
 
 const Coupon = () => {
   const dispatch = useDispatch();

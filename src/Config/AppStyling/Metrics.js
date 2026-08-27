@@ -1,13 +1,9 @@
 import { Dimensions, Platform, StatusBar } from 'react-native';
 import { s, vs, ms, mvs } from 'react-native-size-matters';
 
-// Grab the window object from that native screen size.
 const window = Dimensions.get('window');
 
-// The vertical resolution of the screen.
 const screenHeight = window.height;
-
-// The horizontal resolution of the screen.
 const screenWidth = window.width;
 
 // The average resolution of common devices, based on a ~5" mobile screen.

@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, StyleSheet, Alert, Keyboard } from 'react-native';
-import {
-  KeyboardAwareFlatList,
-  KeyboardAwareScrollView,
-} from 'react-native-keyboard-aware-scroll-view';
+import { FlashList } from '@shopify/flash-list';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import DatePicker from 'react-native-date-picker';
-import { COLORS, METRICS, Typography } from '../../../Config/AppStyling';
+import { METRICS } from '../../../Config/AppStyling';
 import CartItem from '../../../Components/RenderItems/CartItem';
 import { CartHeader, CartFooter, Empty } from './Components';
 import { useDispatch, useSelector } from 'react-redux';
@@ -25,7 +23,6 @@ import { Button } from '../../../Components/Common';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../../i18n/locales/keys';
 import { goBack } from '../../../Helpers/Navigation';
-import { FlashList } from '@shopify/flash-list';
 
 const Cart = () => {
   const { t } = useTranslation();
@@ -178,9 +175,9 @@ const Cart = () => {
 
     const { status, response } = getCartRes;
 
-    if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      console.log('Cart Items: ', response);
-    }
+    // if (status === CONSTANTS.RESPONSE.SUCCESS) {
+    //   //console.log('Cart Items: ', response);
+    // }
     if (status === CONSTANTS.RESPONSE.FAILED) {
       if (cartLength < 1) return;
       Alert.alert(t(i18nKey.ALERTS.CART), t(i18nKey.ALERTS.CARTTEXT));

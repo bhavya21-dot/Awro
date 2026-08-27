@@ -6,15 +6,12 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
 } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import React, { useCallback } from 'react';
 import { SearchBar } from '../Common';
-import { useTranslation } from 'react-i18next';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import { CONSTANTS } from '../../Config';
-import { FlashList } from '@shopify/flash-list';
-
 const LocationModal = ({ visible, data, onClose, onPress }) => {
-  const { t } = useTranslation();
   //console.log('Data: ', data);
 
   const renderAddress = useCallback(
