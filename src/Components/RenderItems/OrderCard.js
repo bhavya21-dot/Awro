@@ -9,7 +9,7 @@ const OrderCard = ({ item }) => {
   const { t } = useTranslation();
   const status = item?.orderStatus;
   const orderItem = item?.order_items;
-  const foodItem = orderItem[0]?.food_item;
+  const foodItem = orderItem.map(order => order?.food_item?.name).join(',');
   //console.log('Food Item: ', foodItem);
   return (
     <View style={styles.cardConatiner}>
@@ -23,7 +23,7 @@ const OrderCard = ({ item }) => {
           </View>
           <View style={styles.middleRow}>
             <Text style={styles.middleText} numberOfLines={1}>
-              {foodItem?.name ?? t(i18nKey.PLACEHOLDERS.PRODUCTS)}
+              {foodItem ?? t(i18nKey.PLACEHOLDERS.PRODUCTS)}
             </Text>
           </View>
 
