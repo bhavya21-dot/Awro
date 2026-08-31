@@ -12,9 +12,9 @@ import { Login } from './Screens/Auth';
 import { CONSTANTS } from './Config/Constants';
 import { BottomBar, BackBtn } from './Components/Common';
 import { Cart, Coupon } from './Screens/Dashboard/Cart';
-import Profile from './Screens/Dashboard/Profile/Profile';
-import Home from './Screens/Dashboard/Home/Home';
-import Order from './Screens/Dashboard/Orders/Order';
+import { Profile } from './Screens/Dashboard/Profile';
+import { Home } from './Screens/Dashboard/Home';
+import { Order, OrderDetails } from './Screens/Dashboard/Orders';
 import Placeholder from './Screens/Placeholder';
 import LiveTracking from './Screens/Dashboard/LiveTracking';
 import { ICONS } from './Config';
@@ -107,10 +107,10 @@ const Routes = () => {
         <Root.Navigator
           screenOptions={{
             headerShown: false,
-            cardStyle: { backgroundColor: 'transparent' },
-            sceneContainerStyle: { backgroundColor: 'transparent' },
+            cardStyle: { backgroundColor: COLORS.TRANSPARENT },
+            sceneContainerStyle: { backgroundColor: COLORS.TRANSPARENT },
             headerTitleStyle: { color: COLORS.WHITE },
-            headerStyle: { backgroundColor: 'transparent' },
+            headerStyle: { backgroundColor: COLORS.TRANSPARENT },
             headerShadowVisible: false,
             unstable_headerLeftItems: () => [
               {
@@ -164,6 +164,14 @@ const Routes = () => {
                 options={{
                   headerShown: true,
                   title: CONSTANTS.NAV.COUPON,
+                }}
+              />
+              <Root.Screen
+                name={CONSTANTS.NAV.ORDERDETAILS}
+                component={OrderDetails}
+                options={{
+                  headerShown: true,
+                  title: CONSTANTS.TITLES.ORDERDETAILSLABEL,
                 }}
               />
             </>

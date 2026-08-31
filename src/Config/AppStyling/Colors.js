@@ -31,4 +31,6 @@ export const COLORS = {
 
   SHADOW: '#000',
   OVERLAY: '#00000066',
+
+  TRANSPARENT: 'transparent',
 };

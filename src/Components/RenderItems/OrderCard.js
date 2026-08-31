@@ -1,40 +1,49 @@
-import { StyleSheet, Text, View, ImageBackground } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  ImageBackground,
+  TouchableOpacity,
+} from 'react-native';
 import React from 'react';
-import { ICONS } from '../../Config';
+import { CONSTANTS, ICONS } from '../../Config';
 import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../i18n/locales/keys';
+import { navigate } from '../../Helpers/Navigation';
 
-const OrderCard = ({ item }) => {
+const OrderCard = ({ item, onPress }) => {
   const { t } = useTranslation();
   const status = item?.orderStatus;
   const orderItem = item?.order_items;
   const foodItem = orderItem.map(order => order?.food_item?.name).join(',');
   //console.log('Food Item: ', foodItem);
-  return (
-    <View style={styles.cardConatiner}>
-      <ImageBackground source={ICONS.ORDERCARD} style={styles.card}>
-        <View style={styles.rowContainer}>
-          <View style={styles.topRow}>
-            <Text style={styles.orderNumber}>
-              {item.orderNumber ?? t(i18nKey.PLACEHOLDERS.ORDERNO)}
-            </Text>
-            <Text style={styles.statusText}>{status}</Text>
-          </View>
-          <View style={styles.middleRow}>
-            <Text style={styles.middleText} numberOfLines={1}>
-              {foodItem ?? t(i18nKey.PLACEHOLDERS.PRODUCTS)}
-            </Text>
-          </View>
 
-          <View style={styles.middleRow}>
-            <Text style={styles.priceText}>
-              ${item.amount ?? t(i18nKey.PLACEHOLDERS.PRICE)}
-            </Text>
+  return (
+    <TouchableOpacity activeOpacity={0.8} onPress={onPress}>
+      <View style={styles.cardConatiner}>
+        <ImageBackground source={ICONS.ORDERCARD} style={styles.card}>
+          <View style={styles.rowContainer}>
+            <View style={styles.topRow}>
+              <Text style={styles.orderNumber}>
+                {item.orderNumber ?? t(i18nKey.PLACEHOLDERS.ORDERNO)}
+              </Text>
+              <Text style={styles.statusText}>{status}</Text>
+            </View>
+            <View style={styles.middleRow}>
+              <Text style={styles.middleText} numberOfLines={1}>
+                {foodItem ?? t(i18nKey.PLACEHOLDERS.PRODUCTS)}
+              </Text>
+            </View>
+            <View style={styles.middleRow}>
+              <Text style={styles.priceText}>
+                ${item.amount ?? t(i18nKey.PLACEHOLDERS.PRICE)}
+              </Text>
+            </View>
           </View>
-        </View>
-      </ImageBackground>
-    </View>
+        </ImageBackground>
+      </View>
+    </TouchableOpacity>
   );
 };
 

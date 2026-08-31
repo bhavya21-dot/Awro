@@ -11,6 +11,8 @@ import { CONSTANTS } from '../../../Config';
 import { LoaderModal } from '../../../Components/Modals';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../../i18n/locales/keys';
+import { GLOBAL } from '../../../Helpers/Global';
+import { navigate } from '../../../Helpers/Navigation';
 const Order = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -19,12 +21,12 @@ const Order = () => {
   const [visible, setVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState(t(i18nKey.TABS.CURRENT));
-  //console.log('Active tab: ', activeTab);
+  console.log('Active tab: ', activeTab);
 
   useEffect(() => {
     dispatch(getOrdersRequest());
     //console.log('Dispatched');
-  }, [dispatch]);
+  }, [dispatch, activeTab]);
 
   const handleRefresh = () => {
     setRefreshing(true);
@@ -60,7 +62,23 @@ const Order = () => {
     fetchOrdersList();
   }, [getOrderRes, refreshing]);
 
-  const renderOrders = ({ item }) => <OrderCard item={item} />;
+  const getOrderDetails = id => {
+    GLOBAL.orderId = id;
+    navigate(CONSTANTS.NAV.ORDERDETAILS);
+  };
+  console.log('Order ID: ', GLOBAL.orderId);
+
+  const renderOrders = ({ item }) => (
+    <OrderCard item={item} onPress={() => getOrderDetails(item?.id)} />
+  );
+
+  if (activeTab == 'tabs:past') {
+    GLOBAL.isPast = true;
+  }
+  if (activeTab == 'tabs:current') {
+    GLOBAL.isPast = false;
+  }
+  //console.log('Past Orders', GLOBAL.isPast);
   return (
     <SafeAreaView style={styles.safe}>
       <HeaderTab activeTab={activeTab} setActiveTab={setActiveTab} />

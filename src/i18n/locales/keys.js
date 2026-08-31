@@ -12,6 +12,7 @@ export const i18nKey = {
     STOP: 'buttons:stop',
     START: 'buttons:start',
     RESET: 'buttons:reset',
+    REPORT: 'buttons:reportOrder',
   },
   LABELS: {
     EMAIL: 'labels:email',
@@ -20,6 +21,10 @@ export const i18nKey = {
     FORGOT: 'labels:forgot',
     NOACC: 'labels:noacc',
     CREATEACC: 'labels:createacc',
+    PRODUCTTOTAL: 'labels:productTotal',
+    ORDERID: 'labels:orderId',
+    ADDRESS: 'labels:address',
+    ORDERTIME: 'labels:orderTime',
   },
   TITLES: {
     DELIVERY: 'titles:delivery',
@@ -38,6 +43,7 @@ export const i18nKey = {
     ROUTES: 'titles:routes',
     TRACKINGPOINTS: 'titles:trackingPoints',
     SCHEDULEDELIVERY: 'titles:scheduleDelivery',
+    ODERDETAIL: 'titles:orderDetails',
   },
   TEXTS: {
     FREE: 'texts:free',

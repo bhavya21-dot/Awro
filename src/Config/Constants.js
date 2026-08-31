@@ -17,6 +17,7 @@ export const CONSTANTS = {
     FORGOTPASS: 'ForgotPass',
     HOME: 'Home',
     ORDERS: 'Orders',
+    ORDERDETAILS: 'OrderDetails',
     CART: 'Cart',
     PROFILE: 'Profile',
     CHAT: 'Chat',
@@ -44,6 +45,7 @@ export const CONSTANTS = {
     DISCOUNT: 'Discount',
     TOTAL: 'Total',
     APPLYCOUPON: 'Apply Coupon',
+    ORDERDETAILSLABEL: 'Order Details',
   },
   TEXTS: {
     FREE: 'Free',

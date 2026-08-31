@@ -227,6 +227,27 @@ const productReducer = {
       response: action.payload,
     };
   },
+
+  // --------------- Get Order Details ---------------
+
+  getOrderDetailsRequest: state => {
+    state.orderDetailRes = {
+      status: CONSTANTS.RESPONSE.NULL,
+      response: null,
+    };
+  },
+  getOrderDetailsSuccess: (state, action) => {
+    state.orderDetailRes = {
+      status: CONSTANTS.RESPONSE.SUCCESS,
+      response: action.payload,
+    };
+  },
+  getOrderDetailsFailed: (state, action) => {
+    state.orderDetailRes = {
+      status: CONSTANTS.RESPONSE.FAILED,
+      response: action.payload,
+    };
+  },
 };
 
 export const ProductReducer = { ...productReducer };

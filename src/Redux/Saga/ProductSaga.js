@@ -19,6 +19,9 @@ import {
   getLocationFailed,
   getLocationRequest,
   getLocationSuccess,
+  getOrderDetailsFailed,
+  getOrderDetailsRequest,
+  getOrderDetailsSuccess,
   getOrdersFailed,
   getOrdersRequest,
   getOrdersSuccess,
@@ -143,6 +146,19 @@ const getOrders = function* getOrdersWorkerSaga() {
   }
 };
 
+const getOrderDetails = function* getOrderDetailsWorkerSaga() {
+  try {
+    const response = yield call(apiService.getOrderDetails);
+    if (response?.data) {
+      yield put(getOrderDetailsSuccess(response));
+    } else {
+      yield put(getOrderDetailsFailed(response));
+    }
+  } catch (error) {
+    yield put(getOrderDetailsFailed({ message: error?.message }));
+  }
+};
+
 export function* watchProductSaga() {
   yield all([
     takeEvery(getProductRequest.type, getProductsSaga),
@@ -153,5 +169,6 @@ export function* watchProductSaga() {
     takeEvery(getLocationRequest.type, getLocation),
     takeEvery(createOrderRequest.type, createOrder),
     takeEvery(getOrdersRequest.type, getOrders),
+    takeEvery(getOrderDetailsRequest.type, getOrderDetails),
   ]);
 }

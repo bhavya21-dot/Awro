@@ -66,6 +66,7 @@ export const API = {
   GETCARTITEMS: '/cart/cart-items-v2',
   GETCOUPONS: '/coupon/list',
   GETORDERS: '/order/get-orders-v2',
+  GETORDERDETAILS: '/order/details-v2',
   APPLYCOUPON: '/coupon/apply',
   GETLOCATION: '/order/locations',
   CREATEORDER: '/order/create-order',
@@ -196,13 +197,14 @@ export const apiService = {
     });
   },
   getOrders() {
+    const past = GLOBAL.isPast;
     return apiClient
       .get(API.GETORDERS, {
         headers: {
           Authorization: `Bearer ${GLOBAL.userToken}`,
         },
         params: {
-          type: 'current',
+          type: past ? 'past' : 'current',
           page: 1,
           limit: 10,
         },
@@ -210,6 +212,22 @@ export const apiService = {
       .then(response => response?.data)
       .catch(error => {
         console.log('Error while getting orders: ', error);
+        throw error;
+      });
+  },
+  getOrderDetails() {
+    return apiClient
+      .get(API.GETORDERDETAILS, {
+        headers: {
+          Authorization: `Bearer ${GLOBAL.userToken}`,
+        },
+        params: {
+          orderId: GLOBAL.orderId,
+        },
+      })
+      .then(response => response?.data)
+      .catch(error => {
+        console.log('Error while getting order details: ', error);
         throw error;
       });
   },

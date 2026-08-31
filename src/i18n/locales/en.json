@@ -11,7 +11,8 @@
     "ok": "OK",
     "stop": "Stop",
     "start": "Start",
-    "reset": "Reset"
+    "reset": "Reset",
+    "reportOrder": "Report Order"
   },
   "labels": {
     "email": "Email ID",
@@ -19,7 +20,12 @@
     "remember": "Remember me",
     "forgot": "Forgot Password?",
     "noacc": "Don't have an account?",
-    "createacc": "Create New"
+    "createacc": "Create New",
+    "productTotal": "Product Total",
+    "orderId": "Order ID",
+    "address": "Address",
+    "orderTime": "Order Placed"
+
   },
   "titles": {
     "delivery": "Schedule Delivery",
@@ -37,7 +43,8 @@
     "timePicker": "Select Delivery Time",
     "routes": "Routes",
     "trackingPoints": "Tracking {{points}}...",
-    "scheduleDelivery": "Schedule Delivery"
+    "scheduleDelivery": "Schedule Delivery",
+    "orderDetails": "Order Details"
   },
   "texts": {
     "free": "Free",
