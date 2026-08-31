@@ -1,12 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Alert,
-  Image,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Alert, Image, StyleSheet, Text, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useDispatch, useSelector } from 'react-redux';
 import { getOrderDetailsRequest } from '../../../Redux/Slices/ProductSlice';
@@ -16,6 +9,12 @@ import { COLORS, METRICS, Typography } from '../../../Config/AppStyling';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../../i18n/locales/keys';
 import { Button } from '../../../Components/Common';
+import { LoaderModal } from '../../../Components/Modals';
+import { OrderDetailFooter } from './Components';
+import {
+  formatDetailDate,
+  formatDetailTime,
+} from '../../../Helpers/FormatDateTime';
 
 const OrderDetails = () => {
   const { t } = useTranslation();
@@ -23,24 +22,43 @@ const OrderDetails = () => {
   const { orderDetailRes } = useSelector(state => state.product);
   const [orderItems, setOrderItems] = useState(null);
   const [foodItems, setFoodItems] = useState([]);
+  const [visible, setVisible] = useState(false);
+  const date = formatDetailDate(orderItems?.scheduleDate);
+  const time = formatDetailTime(orderItems?.scheduleTime);
+  const location = orderItems?.deliveryLocation;
+  const locationString = [
+    location?.address,
+    location?.city,
+    location?.state,
+    location?.country,
+    location?.pincode,
+  ].join(', ');
 
   useEffect(() => {
     dispatch(getOrderDetailsRequest());
   }, [dispatch]);
 
   useEffect(() => {
-    if (!orderDetailRes) return;
-    const { status, response } = orderDetailRes;
-    setOrderItems(response?.data);
+    const fetchDetails = () => {
+      if (!orderDetailRes) return;
+      const { status, response } = orderDetailRes;
+      setOrderItems(response?.data);
 
-    if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      const orderItemsRes = response?.data?.order_items || [];
-      const food = orderItemsRes.map(order => order?.food_item);
-      setFoodItems(food);
-    } else if (status === CONSTANTS.RESPONSE.FAILED) {
-      Alert.alert('Failed to get order details');
-      goBack();
-    }
+      if (status === CONSTANTS.RESPONSE.NULL) {
+        setVisible(true);
+      }
+      if (status === CONSTANTS.RESPONSE.SUCCESS) {
+        const orderItemsRes = response?.data?.order_items || [];
+        const food = orderItemsRes.map(order => order?.food_item);
+        setFoodItems(food);
+        setVisible(false);
+      } else if (status === CONSTANTS.RESPONSE.FAILED) {
+        Alert.alert(t(i18nKey.ALERTS.GETORDERDETAILSFAILED));
+        setVisible(false);
+        goBack();
+      }
+    };
+    fetchDetails();
   }, [orderDetailRes]);
 
   const renderItem = ({ item }) => (
@@ -62,70 +80,35 @@ const OrderDetails = () => {
   );
 
   const renderFooter = () => (
-    <View style={styles.footerContainer}>
-      <View style={styles.divider} />
-
-      <View style={styles.sectionHeader}>
-        <Text style={styles.headerTitle}>{t(i18nKey.TITLES.SUMMARY)}</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>{t(i18nKey.LABELS.PRODUCTTOTAL)}</Text>
-        <Text style={styles.value}>${orderItems?.amount}</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>{t(i18nKey.TITLES.DELIVERYCHARGE)}</Text>
-        <Text style={styles.value}>${orderItems?.deliveryCharge}</Text>
-      </View>
-
-      <View style={styles.dashedDivider} />
-
-      <View style={styles.row}>
-        <Text style={styles.totalLabel}>{t(i18nKey.TITLES.TOTAL)}</Text>
-        <Text style={styles.totalValue}>${orderItems?.totalAmount}</Text>
-      </View>
-
-      <View style={styles.dashedDivider} />
-
-      <View style={styles.sectionHeader}>
-        <Text style={styles.headerTitle}>{t(i18nKey.TITLES.ODERDETAIL)}</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>{t(i18nKey.LABELS.ORDERID)}</Text>
-        <Text style={styles.value}>#{orderItems?.orderNumber}</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>{t(i18nKey.LABELS.ADDRESS)}</Text>
-        <Text style={[styles.value, styles.addressText]}>
-          {orderItems?.address}
-        </Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>{t(i18nKey.LABELS.ORDERTIME)}</Text>
-        <Text style={styles.value}>{orderItems?.createdAt}</Text>
-      </View>
-
-      <View style={styles.divider} />
-
-      <View style={styles.sectionHeader}>
-        <Text style={styles.headerTitle}>{t(i18nKey.TITLES.NOTE)}</Text>
-      </View>
-      <Text style={styles.noteText}>{orderItems?.note}</Text>
-    </View>
+    <OrderDetailFooter
+      orderItems={orderItems}
+      t={t}
+      locationString={locationString}
+      date={date}
+      time={time}
+    />
   );
-
   return (
     <View style={styles.screen}>
       <FlashList
+        bounces={false}
         data={foodItems}
         keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
         renderItem={renderItem}
-        estimatedItemSize={60}
         ListFooterComponent={renderFooter}
       />
 
-      <Button text={t(i18nKey.BUTTONS.REPORT)} />
+      <View style={styles.btnContainer}>
+        <Button
+          text={t(i18nKey.BUTTONS.REPORT)}
+          style={styles.btnStyle}
+          btnHeight={styles.btnHeight}
+        />
+      </View>
+
+      {visible && <LoaderModal visible={visible} />}
     </View>
   );
 };
@@ -137,13 +120,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    paddingHorizontal: METRICS.s(16),
     paddingTop: METRICS.s(16),
-    paddingBottom: METRICS.s(20),
   },
   itemContainer: {
+    paddingHorizontal: METRICS.s(16),
     flexDirection: 'row',
-    marginBottom: METRICS.s(16),
+    marginBottom: METRICS.s(12),
     alignItems: 'center',
   },
   image: {
@@ -166,77 +148,15 @@ const styles = StyleSheet.create({
     color: COLORS.WHITE,
     opacity: 0.8,
     fontSize: Typography.fontSizes.fs13,
-    fontFamily: Typography.fontFamily.Primary.Regular,
-  },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: COLORS.WHITE,
-    marginVertical: METRICS.s(16),
-  },
-  dashedDivider: {
-    borderWidth: 0.5,
-    borderColor: COLORS.WHITE,
-    borderStyle: 'dashed',
-    marginVertical: METRICS.s(14),
-  },
-  footerContainer: {
-    marginTop: METRICS.s(8),
-  },
-  sectionHeader: {
-    marginBottom: METRICS.s(12),
-  },
-  headerTitle: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs16,
-    fontFamily: Typography.fontFamily.Primary.Bold,
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: METRICS.s(10),
-    alignItems: 'flex-start',
-  },
-  label: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs14,
     fontFamily: Typography.fontFamily.Primary.Medium,
-    opacity: 0.9,
   },
-  value: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs14,
-    fontFamily: Typography.fontFamily.Primary.Bold,
+  btnHeight: {
+    height: METRICS.s(65),
   },
-  totalLabel: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs16,
-    fontFamily: Typography.fontFamily.Primary.Bold,
+  btnStyle: {
+    borderRadius: 0,
   },
-  totalValue: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs16,
-    fontFamily: Typography.fontFamily.Primary.Bold,
-  },
-  addressText: {
-    flex: 1,
-    textAlign: 'right',
-    marginLeft: METRICS.s(20),
-  },
-  noteText: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs13,
-    fontFamily: Typography.fontFamily.Primary.Regular,
-    opacity: 0.8,
-  },
-  reportButton: {
-    backgroundColor: '#C5932B',
-    paddingVertical: METRICS.s(16),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  reportButtonText: {
-    color: COLORS.WHITE,
-    fontSize: Typography.fontSizes.fs16,
-    fontFamily: Typography.fontFamily.Primary.Bold,
+  btnContainer: {
+    height: METRICS.s(60),
   },
 });

@@ -105,7 +105,8 @@
     "failedAddToCartMsg": "Please try adding it to your cart again.",
     "invalidTime": "Invalid Time Selected",
     "invalidTimeMsg": "Please choose a time at least 20 minutes from now so we have time to prepare your order.",
-    "logoutFail": "Something went wrong while logging you out. Please try again."
+    "logoutFail": "Something went wrong while logging you out. Please try again.",
+    "getOrderDetailsFailed": "Something went wrong while loading your order details. Please try again in a few moments."
   },
   "hints":{
     "deliveryHint": "Please select a time at least 20 minutes from now for today’s delivery, or pick a date within the next 5 days."

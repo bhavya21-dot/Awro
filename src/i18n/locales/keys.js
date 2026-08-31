@@ -105,6 +105,7 @@ export const i18nKey = {
     INVALIDTIME: 'alerts:invalidTime',
     INVALIDTIMEMSG: 'alerts:invalidTimeMsg',
     LOGOUTFAIL: 'alerts:logoutFail',
+    GETORDERDETAILSFAILED: 'alerts:getOrderDetailsFailed',
   },
   HINT: {
     DELIVERY: 'hints:deliveryHint',
