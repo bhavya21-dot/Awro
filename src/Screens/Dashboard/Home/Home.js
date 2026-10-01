@@ -11,67 +11,82 @@ import {
   getCartItemsRequest,
   getProductRequest,
 } from '../../../Redux/Slices/ProductSlice';
-import { COLORS, METRICS, Typography } from '../../../Config/AppStyling';
+import {
+  AppStyle,
+  COLORS,
+  METRICS,
+  Typography,
+} from '../../../Config/AppStyling';
 import { i18nKey } from '../../../i18n/locales/keys';
 import { useTranslation } from 'react-i18next';
 import { CONSTANTS } from '../../../Config';
 import { LoaderModal } from '../../../Components/Modals';
+import { useGetProductsQuery } from '../../../Redux/API';
 
 const Home = () => {
   const { t } = useTranslation();
   //console.log('Token on Home: ', GLOBAL.userToken);
   const dispatch = useDispatch();
-  const { getProductRes, cartRes, cartLoaded } = useSelector(
-    state => state.product,
-  );
-  const [productsArray, setProductsArray] = useState([]);
-  const [visible, setVisible] = useState(false);
+  const userToken = useSelector(state => state.auth.userToken);
+  const {
+    data: productResponse,
+    isLoading: isProductLoading,
+    isFetching: isProductFetching,
+    error,
+    isError,
+    refetch,
+  } = useGetProductsQuery(undefined, {
+    skip: !userToken,
+  });
+  console.log('Error: ', error, isError);
+  const { cartRes, cartLoaded } = useSelector(state => state.product);
+  const productsArray = productResponse?.data || [];
+  // const [visible, setVisible] = useState(false);
   //console.log(productsArray);
   const [activeTab, setActiveTab] = useState(t(i18nKey.TABS.CURRENT));
-  const [refreshing, setRefreshing] = useState(false);
+  // const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    dispatch(getProductRequest());
-  }, [dispatch]);
+  // useEffect(() => {
+  //   dispatch(getProductRequest());
+  // }, [dispatch]);
 
   const handleRefresh = () => {
-    setRefreshing(true);
-    dispatch(getProductRequest());
+    refetch();
   };
 
-  useEffect(() => {
-    if (!cartLoaded) {
-      dispatch(getCartItemsRequest());
-    }
-  }, [cartLoaded, dispatch]);
+  // useEffect(() => {
+  //   if (!cartLoaded) {
+  //     dispatch(getCartItemsRequest());
+  //   }
+  // }, [cartLoaded, dispatch]);
 
   // ---------------------------------------------------------- Get Home Products --------------------------------------------------------------
 
-  useEffect(() => {
-    const fetchHomeProducts = () => {
-      if (!getProductRes) return;
+  // useEffect(() => {
+  //   const fetchHomeProducts = () => {
+  //     if (!getProductRes) return;
 
-      const { status, response } = getProductRes;
-      //console.log('Response on Home: ', response);
+  //     const { status, response } = getProductRes;
+  //     //console.log('Response on Home: ', response);
 
-      if (status === CONSTANTS.RESPONSE.NULL) {
-        if (!refreshing) {
-          setVisible(true);
-        }
-      }
-      if (status === CONSTANTS.RESPONSE.SUCCESS) {
-        setVisible(false);
-        setRefreshing(false);
-        setProductsArray(response?.data);
-      }
-      if (status === CONSTANTS.RESPONSE.FAILED) {
-        setVisible(false);
-        setRefreshing(false);
-        console.log('Failed to get home products: ', response);
-      }
-    };
-    fetchHomeProducts();
-  }, [getProductRes]);
+  //     if (status === CONSTANTS.RESPONSE.NULL) {
+  //       if (!refreshing) {
+  //         setVisible(true);
+  //       }
+  //     }
+  //     if (status === CONSTANTS.RESPONSE.SUCCESS) {
+  //       setVisible(false);
+  //       setRefreshing(false);
+  //       setProductsArray(response?.data);
+  //     }
+  //     if (status === CONSTANTS.RESPONSE.FAILED) {
+  //       setVisible(false);
+  //       setRefreshing(false);
+  //       console.log('Failed to get home products: ', response);
+  //     }
+  //   };
+  //   fetchHomeProducts();
+  // }, [getProductRes]);
 
   // -------------------------------------------------------- X ------------------------------------------------------------------------------
 
@@ -147,7 +162,7 @@ const Home = () => {
     [addToCart],
   );
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={AppStyle.safe}>
       <AppHeader />
 
       <View style={styles.horizontalSpace}>
@@ -169,7 +184,7 @@ const Home = () => {
         renderItem={renderItem}
         keyExtractor={item => item.id}
         refreshControl={
-          <Refresher refreshing={refreshing} onRefresh={handleRefresh} />
+          <Refresher refreshing={isProductFetching} onRefresh={handleRefresh} />
         }
       />
       {/* <View style={{ flex: 1 }}>
@@ -186,7 +201,7 @@ const Home = () => {
         />
       </View> */}
 
-      <LoaderModal visible={visible} />
+      <LoaderModal visible={isProductLoading} />
     </SafeAreaView>
   );
 };
@@ -194,9 +209,6 @@ const Home = () => {
 export default Home;
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-  },
   list: {
     marginTop: METRICS.s(20),
     paddingRight: METRICS.s(8),

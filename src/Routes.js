@@ -147,7 +147,7 @@ const Routes = () => {
               headerTitleStyle: { color: COLORS.WHITE },
             }}
           /> */}
-          {Boolean(token) && GLOBAL.userToken ? (
+          {Boolean(token) ? (
             <>
               <Root.Screen name={CONSTANTS.NAV.MAIN} component={BottomTabs} />
               <Root.Screen

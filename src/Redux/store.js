@@ -1,10 +1,15 @@
-import { applyMiddleware, configureStore } from '@reduxjs/toolkit';
+import {
+  applyMiddleware,
+  combineReducers,
+  configureStore,
+} from '@reduxjs/toolkit';
 import createSagaMiddleware from 'redux-saga';
 import rootSaga from './Saga/rootSaga';
 import { persistReducer } from 'redux-persist';
 import { reduxStorage } from './Storage';
 import appReducer from './Slices';
 import persistStore from 'redux-persist/es/persistStore';
+import { api } from './API/productApi';
 
 const reducers = persistReducer(
   {
@@ -29,7 +34,7 @@ export const store = configureStore({
     getDefaultMiddleware({
       serializableCheck: false,
       immutableCheck: false,
-    }),
+    }).concat(sagaMiddleware, api.middleware),
   enhancers: getDefaultEnhancers => {
     return getDefaultEnhancers().concat(enhancers);
   },

@@ -140,6 +140,7 @@ const getOrders = function* getOrdersWorkerSaga() {
       yield put(getOrdersSuccess(response));
     } else {
       yield put(getOrdersFailed(response));
+      //console.log('Orders: ', response);
     }
   } catch (error) {
     yield put(getOrdersFailed({ message: error?.message }));

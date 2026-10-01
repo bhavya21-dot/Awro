@@ -79,4 +79,10 @@ export const CONSTANTS = {
   MODE: {
     DATE: 'date',
   },
+  METHODS: {
+    POST: 'POST',
+    PUT: 'PUT',
+    PATCH: 'PATCH',
+    DELETE: 'DELETE',
+  },
 };

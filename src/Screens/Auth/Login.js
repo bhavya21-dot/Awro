@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { Input, Button, Footer } from '../../Components/Common';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS, METRICS, Typography } from '../../Config/AppStyling';
+import { AppStyle, COLORS, METRICS, Typography } from '../../Config/AppStyling';
 import LoaderModal from '../../Components/Modals/LoaderModal';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -24,17 +24,20 @@ import { CONSTANTS, ICONS } from '../../Config';
 import { reduxStorage } from '../../Redux/Storage/index';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../i18n/locales/keys';
+import { useLoginUserMutation } from '../../Redux/API';
+import { GLOBAL } from '../../Helpers/Global';
 
 const LoginScreen = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const { refreshRes, loginRes } = useSelector(state => state.auth);
+  const [login, { isLoading }] = useLoginUserMutation();
+  const { refreshRes } = useSelector(state => state.auth);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const passwordRef = useRef(null);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [visible, setVisible] = useState(false);
+  // const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     dispatch(refreshTokenRequest());
@@ -46,45 +49,57 @@ const LoginScreen = () => {
 
     const { response } = refreshRes;
 
-    console.log('Refresh Token: ', response);
+    //console.log('Refresh Token: ', response);
   }, [refreshRes]);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     const payload = {
       emailId: 'avc@narola.email',
       password: 'Pass@123',
       role: 1,
     };
-    dispatch(loginrequest(payload));
-    setVisible(true);
-  };
-  useEffect(() => {
-    if (!loginRes) return;
+    try {
+      const response = await login(payload).unwrap();
+      if (response?.token) {
+        GLOBAL.userToken = response.token;
+        dispatch(setToken(response.userToken));
 
-    const { status, response } = loginRes;
-
-    if (!response) return;
-    //console.log('Login Response: ', response);
-
-    if (status === CONSTANTS.RESPONSE.NULL) {
-      setVisible(true);
-    } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      dispatch(setToken(response?.userToken));
-      if (rememberMe) {
-        reduxStorage.setItem('user-token', response?.userToken);
-        console.log('Token saved in the device storage');
+        if (rememberMe) {
+          reduxStorage.setItem('user-token', response?.userToken);
+          console.log('Token saved in the device storage');
+        }
       }
-    } else if (status === CONSTANTS.RESPONSE.FAILED) {
+    } catch (error) {
       Alert.alert(t(i18nKey.ALERTS.LOGIN), t(i18nKey.ALERTS.LOGINTEXT));
     }
+  };
+  // useEffect(() => {
+  //   if (!loginRes) return;
 
-    setVisible(false);
-  }, [loginRes]);
+  //   const { status, response } = loginRes;
+
+  //   if (!response) return;
+  //   //console.log('Login Response: ', response);
+
+  //   if (status === CONSTANTS.RESPONSE.NULL) {
+  //     setVisible(true);
+  //   } else if (status === CONSTANTS.RESPONSE.SUCCESS) {
+  //     dispatch(setToken(response?.userToken));
+  //     if (rememberMe) {
+  //       reduxStorage.setItem('user-token', response?.userToken);
+  //       console.log('Token saved in the device storage');
+  //     }
+  //   } else if (status === CONSTANTS.RESPONSE.FAILED) {
+  //     Alert.alert(t(i18nKey.ALERTS.LOGIN), t(i18nKey.ALERTS.LOGINTEXT));
+  //   }
+
+  //   setVisible(false);
+  // }, [loginRes]);
 
   return (
     <>
       <StatusBar barStyle="light-content" />
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView style={AppStyle.safe}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
@@ -159,7 +174,7 @@ const LoginScreen = () => {
           </View>
         </ScrollView>
       </SafeAreaView>
-      <LoaderModal visible={visible} />
+      <LoaderModal visible={isLoading} />
     </>
   );
 };
@@ -167,12 +182,6 @@ const LoginScreen = () => {
 export default LoginScreen;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
   scrollContent: {
     paddingHorizontal: METRICS.s(24),
     paddingVertical: METRICS.s(18),

@@ -21,21 +21,21 @@ const authReducer = {
 
   // --------------- Login ---------------
 
-  loginrequest: state => {
-    state.loginRes = { status: CONSTANTS.RESPONSE.NULL, response: null };
-  },
-  loginSuccess: (state, action) => {
-    state.loginRes = {
-      status: CONSTANTS.RESPONSE.SUCCESS,
-      response: action.payload,
-    };
-  },
-  loginFailed: (state, action) => {
-    state.loginRes = {
-      status: CONSTANTS.RESPONSE.FAILED,
-      response: action.payload,
-    };
-  },
+  // loginrequest: state => {
+  //   state.loginRes = { status: CONSTANTS.RESPONSE.NULL, response: null };
+  // },
+  // loginSuccess: (state, action) => {
+  //   state.loginRes = {
+  //     status: CONSTANTS.RESPONSE.SUCCESS,
+  //     response: action.payload,
+  //   };
+  // },
+  // loginFailed: (state, action) => {
+  //   state.loginRes = {
+  //     status: CONSTANTS.RESPONSE.FAILED,
+  //     response: action.payload,
+  //   };
+  // },
   setToken: (state, action) => {
     state.userToken = action.payload;
   },

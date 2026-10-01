@@ -28,19 +28,20 @@ const refreshTokenSaga = function* refreshTokenWorkerSaga() {
   }
 };
 
-const loginSaga = function* loginWorkerSaga({ payload }) {
-  try {
-    const response = yield call(apiService.login, payload);
-    if (response && response?.userToken) {
-      GLOBAL.userToken = response?.userToken;
-      yield put(loginSuccess(response));
-    } else {
-      yield put(loginFailed(response));
-    }
-  } catch (error) {
-    yield put(loginFailed({ message: error?.message }));
-  }
-};
+// const loginSaga = function* loginWorkerSaga({ payload }) {
+//   try {
+//     const response = yield call(apiService.login, payload);
+//     if (response && response?.userToken) {
+//       GLOBAL.userToken = response?.userToken;
+//       yield put(loginSuccess(response));
+//       console.log('Login Response: ', response);
+//     } else {
+//       yield put(loginFailed(response));
+//     }
+//   } catch (error) {
+//     yield put(loginFailed({ message: error?.message }));
+//   }
+// };
 
 const logoutSaga = function* logoutWorkerSaga({ payload }) {
   try {
@@ -58,7 +59,7 @@ const logoutSaga = function* logoutWorkerSaga({ payload }) {
 export function* watchAuthSaga() {
   yield all([
     takeEvery(refreshTokenRequest.type, refreshTokenSaga),
-    takeEvery(loginrequest.type, loginSaga),
+    //takeEvery(loginrequest.type, loginSaga),
     takeEvery(logoutRequest.type, logoutSaga),
   ]);
 }

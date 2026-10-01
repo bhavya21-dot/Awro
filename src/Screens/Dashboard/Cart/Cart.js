@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { View, StyleSheet, Alert, Keyboard } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import DatePicker from 'react-native-date-picker';
-import { METRICS } from '../../../Config/AppStyling';
+import { AppStyle, METRICS } from '../../../Config/AppStyling';
 import CartItem from '../../../Components/RenderItems/CartItem';
 import { CartHeader, CartFooter, Empty } from './Components';
 import { useDispatch, useSelector } from 'react-redux';
@@ -12,41 +11,45 @@ import { LoaderModal, LocationModal } from '../../../Components/Modals';
 import { formatDate, formatTime } from '../../../Helpers/FormatDateTime';
 import {
   createOrderRequest,
-  getCartItemsRequest,
-  getCartReset,
   getLocationRequest,
   resetRes,
   setCouponData,
   updateCartItemQuantity,
 } from '../../../Redux/Slices/ProductSlice';
-import { Button } from '../../../Components/Common';
+import { Button, Refresher } from '../../../Components/Common';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../../i18n/locales/keys';
 import { goBack } from '../../../Helpers/Navigation';
+import { useGetCartItemsQuery } from '../../../Redux/API';
 
 const Cart = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
 
+  // 1. RTK Query hook setup
   const {
-    cartItems = [],
-    cartLoaded,
-    getCartRes,
-    locationRes,
-    cartId,
-    couponData,
-    createOrderRes,
-  } = useSelector(state => state.product);
-  //console.log('Cart ID: ', cartId);
-  //console.log('Cart Items in Redux state: ', cartItems);
+    data: cartResponse,
+    isLoading: isCartLoading,
+    isFetching: isCartFetching,
+    refetch: refetchCart,
+  } = useGetCartItemsQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+  });
+
+  const cartItems = cartResponse?.data?.cart_items ?? [];
+  const cartId = cartResponse?.data?.id ?? cartItems[0]?.cartId;
+  const cartLength = cartItems.length;
+
+  const { locationRes, couponData, createOrderRes } = useSelector(
+    state => state.product,
+  );
 
   const [quantity, setQuantity] = useState('');
-  const cartLength = cartItems.length;
   const [locationVisible, setLocationVisible] = useState(false);
   const [location, setLocation] = useState([]);
   const [selectedLocation, setSelectedLocation] = useState(null);
   const [note, setNote] = useState('');
-  const [visible, setVisible] = useState(false);
+  const [isOrderCreating, setIsOrderCreating] = useState(false);
   const [showHint, setShowHint] = useState(false);
 
   const onHintPress = useCallback(() => {
@@ -164,29 +167,6 @@ const Cart = () => {
     Keyboard.dismiss();
   }, [cartItems, dispatch, quantity, t]);
 
-  useEffect(() => {
-    if (!cartLoaded) {
-      dispatch(getCartItemsRequest());
-    }
-  }, [cartLoaded, dispatch]);
-
-  useEffect(() => {
-    if (!getCartRes) return;
-
-    const { status, response } = getCartRes;
-
-    // if (status === CONSTANTS.RESPONSE.SUCCESS) {
-    //   //console.log('Cart Items: ', response);
-    // }
-    if (status === CONSTANTS.RESPONSE.FAILED) {
-      if (cartLength < 1) return;
-      Alert.alert(t(i18nKey.ALERTS.CART), t(i18nKey.ALERTS.CARTTEXT));
-      dispatch(getCartReset());
-      return;
-    }
-    setVisible(false);
-  }, [getCartRes, dispatch]);
-
   const onLocationPress = useCallback(() => {
     dispatch(getLocationRequest());
     setLocationVisible(true);
@@ -203,14 +183,11 @@ const Cart = () => {
     const { status, response } = locationRes;
 
     if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      setVisible(false);
       setLocation(response?.data);
     } else if (status === CONSTANTS.RESPONSE.FAILED) {
-      setVisible(false);
       Alert.alert(t(i18nKey.ALERTS.LOCATION), t(i18nKey.ALERTS.LOCATIONTEXT));
-      dispatch(getCartReset());
     }
-  }, [locationRes, t, dispatch]);
+  }, [locationRes, t]);
 
   const onCloseLocationModal = useCallback(() => {
     setLocationVisible(false);
@@ -258,13 +235,12 @@ const Cart = () => {
     if (!createOrderRes) return;
 
     const { status, response } = createOrderRes;
-    console.log('Create Order Response: ', createOrderRes);
 
     if (status === CONSTANTS.RESPONSE.NULL) {
-      setVisible(true);
+      setIsOrderCreating(true);
     }
     if (status === CONSTANTS.RESPONSE.SUCCESS) {
-      setVisible(false);
+      setIsOrderCreating(false);
       Alert.alert(t(i18nKey.ALERTS.ORDER), t(i18nKey.ALERTS.ORDERTEXT), [
         {
           text: t(i18nKey.BUTTONS.OK),
@@ -278,7 +254,7 @@ const Cart = () => {
       return;
     }
     if (status === CONSTANTS.RESPONSE.FAILED) {
-      setVisible(false);
+      setIsOrderCreating(false);
       Alert.alert(t(i18nKey.ALERTS.ORDERFAIL), t(i18nKey.ALERTS.ORDERFAILTEXT));
       console.log('Error while ordering: ', response);
       dispatch(resetRes());
@@ -309,61 +285,57 @@ const Cart = () => {
   );
 
   return (
-    <View style={styles.container}>
-      <KeyboardAwareScrollView
-        contentContainerStyle={styles.keyboardScroll}
+    <View style={AppStyle.safe}>
+      <FlashList
+        data={cartItems}
+        keyExtractor={(item, index) =>
+          item?.id?.toString() ?? `cart-item-${index}`
+        }
         showsVerticalScrollIndicator={false}
-        extraHeight={METRICS.s(120)}
-        extraScrollHeight={METRICS.s(60)}
+        contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
-        bounces={cartLength > 0}
-      >
-        <FlashList
-          data={cartItems}
-          keyExtractor={(item, index) => item?.id ?? `cart-item-${index}`}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scroll}
-          keyboardShouldPersistTaps="handled"
-          ListHeaderComponent={
-            cartLength > 0 && (
-              <CartHeader
-                quantity={quantity}
-                setQuantity={setQuantity}
-                onApply={applyQuantityToAll}
-                t={t}
-              />
-            )
-          }
-          renderItem={renderCartItem}
-          ListFooterComponent={
-            cartLength > 0 && (
-              <CartFooter
-                t={t}
-                timeString={timeString}
-                dateString={dateString}
-                onCouponRemove={onCouponRemove}
-                setNote={setNote}
-                onOpenDatePicker={() => openPicker('date')}
-                onOpenTimePicker={() => openPicker('time')}
-                onLocationPress={onLocationPress}
-                selectedLocation={selectedLocation}
-                locationString={locationString}
-                note={note}
-                total={total}
-                deliveryCharge={deliveryCharge}
-                appliedDiscount={appliedDiscount}
-                finalTotal={finalTotal}
-                couponData={couponData}
-                onHintPress={onHintPress}
-                showHint={showHint}
-              />
-            )
-          }
-          ListEmptyComponent={<Empty />}
-        />
-      </KeyboardAwareScrollView>
+        refreshControl={
+          <Refresher refreshing={isCartFetching} onRefresh={refetchCart} />
+        }
+        ListHeaderComponent={
+          cartLength > 0 && (
+            <CartHeader
+              quantity={quantity}
+              setQuantity={setQuantity}
+              onApply={applyQuantityToAll}
+              t={t}
+            />
+          )
+        }
+        renderItem={renderCartItem}
+        ListFooterComponent={
+          cartLength > 0 && (
+            <CartFooter
+              t={t}
+              timeString={timeString}
+              dateString={dateString}
+              onCouponRemove={onCouponRemove}
+              setNote={setNote}
+              onOpenDatePicker={() => openPicker('date')}
+              onOpenTimePicker={() => openPicker('time')}
+              onLocationPress={onLocationPress}
+              selectedLocation={selectedLocation}
+              locationString={locationString}
+              note={note}
+              total={total}
+              deliveryCharge={deliveryCharge}
+              appliedDiscount={appliedDiscount}
+              finalTotal={finalTotal}
+              couponData={couponData}
+              onHintPress={onHintPress}
+              showHint={showHint}
+            />
+          )
+        }
+        ListEmptyComponent={!isCartLoading && <Empty />}
+      />
 
-      <LoaderModal visible={visible} />
+      <LoaderModal visible={isCartLoading || isOrderCreating} />
 
       <DatePicker
         modal
@@ -406,17 +378,9 @@ const Cart = () => {
 export default Cart;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  keyboardScroll: {
-    flexGrow: 1,
-  },
   scroll: {
-    flexGrow: 1,
     paddingHorizontal: METRICS.s(16),
     paddingBottom: METRICS.s(120),
-    alignItems: 'stretch',
   },
   cartpay: {
     position: 'absolute',

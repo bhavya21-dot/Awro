@@ -1,0 +1,1 @@
+export { InternetCheck } from './InternetCheck';

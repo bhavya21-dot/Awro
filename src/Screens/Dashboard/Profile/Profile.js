@@ -7,7 +7,12 @@ import {
   Alert,
 } from 'react-native';
 import React, { useEffect, useState } from 'react';
-import { COLORS, METRICS, Typography } from '../../../Config/AppStyling';
+import {
+  AppStyle,
+  COLORS,
+  METRICS,
+  Typography,
+} from '../../../Config/AppStyling';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CONSTANTS, ICONS } from '../../../Config';
 import { LoaderModal, LogoutModal } from '../../../Components/Modals';
@@ -73,7 +78,7 @@ const Profile = () => {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={AppStyle.safe}>
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={handleLogout}

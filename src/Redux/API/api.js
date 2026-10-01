@@ -1,7 +1,7 @@
 import { VARIABLES } from '../../Config';
 import axios from 'axios';
 import { GLOBAL } from '../../Helpers/Global';
-import store from '../store';
+import { store } from '../store';
 import { logout } from '../Slices/AuthSlice';
 import { reduxStorage } from '../Storage';
 
@@ -41,22 +41,6 @@ const apiClient = axios.create({
 //   },
 //   error => Promise.reject(error),
 // );
-
-let isLoggingOut = false;
-
-apiClient.interceptors.response.use(
-  response => response,
-  async error => {
-    if (error.response?.status === 401) {
-      isLoggingOut = true;
-      GLOBAL.userToken = null;
-      store.dispatch(logout());
-      await reduxStorage.removeItem('user-token');
-      isLoggingOut = false;
-    }
-    return Promise.reject(error);
-  },
-);
 
 export const API = {
   REFRESHTOKEN: '/auth/refresh-token?platform=postman',
