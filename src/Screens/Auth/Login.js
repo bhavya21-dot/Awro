@@ -24,13 +24,13 @@ import { CONSTANTS, ICONS } from '../../Config';
 import { reduxStorage } from '../../Redux/Storage/index';
 import { useTranslation } from 'react-i18next';
 import { i18nKey } from '../../i18n/locales/keys';
-import { useLoginUserMutation } from '../../Redux/API';
+import { useLoginMutation } from '../../Redux/API';
 import { GLOBAL } from '../../Helpers/Global';
 
 const LoginScreen = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const [login, { isLoading }] = useLoginUserMutation();
+  const [login, { isLoading }] = useLoginMutation();
   const { refreshRes } = useSelector(state => state.auth);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -53,23 +53,26 @@ const LoginScreen = () => {
   }, [refreshRes]);
 
   const handleLogin = async () => {
-    const payload = {
-      emailId: 'avc@narola.email',
-      password: 'Pass@123',
-      role: 1,
-    };
     try {
-      const response = await login(payload).unwrap();
-      if (response?.token) {
-        GLOBAL.userToken = response.token;
-        dispatch(setToken(response.userToken));
+      const response = await login({
+        emailId: 'avc@narola.email',
+        password: 'Pass@123',
+        role: 1,
+      }).unwrap();
 
-        if (rememberMe) {
-          reduxStorage.setItem('user-token', response?.userToken);
-          console.log('Token saved in the device storage');
-        }
+      const userToken = response?.userToken;
+      if (!userToken) {
+        throw new Error('Login response did not include userToken');
+      }
+
+      GLOBAL.userToken = userToken;
+      dispatch(setToken(userToken));
+
+      if (rememberMe) {
+        await reduxStorage.setItem('user-token', userToken);
       }
     } catch (error) {
+      console.log('Login failed:', error?.status, error?.data);
       Alert.alert(t(i18nKey.ALERTS.LOGIN), t(i18nKey.ALERTS.LOGINTEXT));
     }
   };

@@ -7,9 +7,10 @@ import { GLOBAL } from '../../Helpers/Global';
 
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: VARIABLES.BASE_URL,
-  prepareHeaders: (headers, { getState }) => {
-    //console.log('Redx State: ', getState());
-    const token = getState().auth.userToken;
+  prepareHeaders: (headers, { getState, endpoint }) => {
+    const auth = getState().auth;
+    const token =
+      endpoint === 'login' ? auth.refreshRes?.response?.token : auth.userToken;
 
     if (token) {
       headers.set('Authorization', `Bearer ${token}`);
@@ -29,7 +30,7 @@ const rawBaseQuery = fetchBaseQuery({
 const baseQueryWithReauth = async (args, api, extraOptions) => {
   let result = await rawBaseQuery(args, api, extraOptions);
 
-  if (result.error && result.error.status === 401) {
+  if (result.error?.status === 401 && api.endpoint !== 'login') {
     GLOBAL.userToken = null;
     api.dispatch(logout());
     await reduxStorage.removeItem('user-token');
@@ -69,4 +70,4 @@ export const loginUserApi = api.injectEndpoints({
 
 export const { useGetProductsQuery } = productApi;
 export const { useGetCartItemsQuery } = cartItemsApi;
-export const { useLoginUserMutation } = loginUserApi;
+export const { useLoginMutation } = loginUserApi;
